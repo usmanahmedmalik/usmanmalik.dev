@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#173f38">
+  <title>Jönköping · Prospect notebook</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#prospects"><span class="brand-mark" aria-hidden="true">J.</span><span>Jönköping<span class="brand-sub">PROSPECT NOTEBOOK</span></span></a>
+    <div class="backup-controls"><button id="export" class="button light">Export backup</button><button id="import" class="button ghost">Import</button><input id="backup-file" type="file" accept=".json,application/json" hidden></div>
+  </header>
+  <div id="storage-warning" class="warning" role="alert" hidden></div>
+  <main>
+    <section class="intro"><div><p class="eyebrow">LOCAL CONNECTIONS, ONE CONVERSATION AT A TIME</p><h1>Your next conversation<br>starts here.</h1><p class="intro-copy">A practical notebook for finding the right businesses,<br class="desktop-break"> making contact and remembering what comes next.</p></div><aside class="storage-note"><span class="storage-icon" aria-hidden="true">↳</span><strong>Saved on this browser</strong><p>Notes and progress stay on this device. Export a backup to keep a copy or move to another phone.</p><span id="backup-status">No backup exported yet</span></aside></section>
+    <section class="metrics" aria-label="Your progress">
+      <button class="metric" data-metric="all"><span>All prospects</span><strong id="count-all">25</strong><small>Local businesses to explore</small></button>
+      <button class="metric" data-metric="contacted"><span>Contacted</span><strong id="count-contacted">0</strong><small>Conversations started</small></button>
+      <button class="metric" data-metric="due"><span>Follow-ups due</span><strong id="count-due">0</strong><small>Today and overdue</small></button>
+      <button class="metric" data-metric="won"><span>Customers won</span><strong id="count-won">0</strong><small>From a first hello</small></button>
+    </section>
+    <nav class="tabs" aria-label="Notebook sections"><a href="#prospects" data-tab="prospects">Prospects <span>25</span></a><a href="#followups" data-tab="followups">Follow-ups</a><a href="#industries" data-tab="industries">Industries to explore</a></nav>
+    <section id="prospects-view" aria-label="Prospect list">
+      <div class="section-heading"><div><h2 id="list-title">The prospect list</h2><p id="list-description">Start with a conversation. Confirm their existing tools before pitching.</p></div><button id="clear-filters" class="text-button">Clear filters</button></div>
+      <div class="filters">
+        <label class="search"><span class="sr-only">Search businesses</span><input id="search" type="search" placeholder="Search a business, trade or street…" autocomplete="off"></label>
+        <label><span>Industry</span><select id="industry"><option value="">All industries</option></select></label>
+        <label><span>Status</span><select id="status"><option value="">Any status</option></select></label>
+        <label><span>Priority</span><select id="priority"><option value="">Any priority</option><option value="1">Discovery first</option><option value="2">Confirm details</option><option value="3">Existing solution</option></select></label>
+        <label><span>Sort by</span><select id="sort"><option value="priority">Priority</option><option value="name">Business name</option><option value="followup">Next follow-up</option></select></label>
+      </div>
+      <div class="results-bar"><span id="result-count" aria-live="polite"></span><span>Public research · 26 Nov 2026</span></div>
+      <div id="prospect-grid" class="prospect-grid"></div>
+      <div id="empty" class="empty" hidden><h3>No prospects here yet</h3><p id="empty-message"></p><button id="empty-reset" class="button primary">Show all prospects</button></div>
+    </section>
+    <section id="industries-view" hidden><div class="section-heading"><div><h2>Industries to explore</h2><p>Start small. Show one useful improvement only after confirming a real need.</p></div></div><div id="industry-grid" class="industry-grid"></div></section>
+    <footer><strong>A question before a pitch.</strong><p>Public research can show existing services. Private software and buying interest must be confirmed with the owner.</p><p>This is a static page. The list is visible to anyone with access to the page; your saved notes are kept only in this browser.</p></footer>
+  </main>
+  <dialog id="detail-dialog" aria-labelledby="detail-title"><div class="dialog-top"><span>BUSINESS NOTEBOOK</span><button id="close-detail" class="close-button" aria-label="Close business details">×</button></div><div id="detail-content"></div></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
