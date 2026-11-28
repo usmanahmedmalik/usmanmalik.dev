@@ -223,3 +223,64 @@ test("old single-assignee browser records migrate without losing task progress o
   assert.equal(migrated.run("state.tasks.length"), 12);
   assert.equal(migrated.run("validState(state)"), true);
 });
+
+test("dashboard counts shared tasks once and employee charts count their own assignments", () => {
+  const app = boot();
+  assert.equal(
+    app.run("Object.values(taskCounts(state.tasks)).reduce((a,b)=>a+b,0)"),
+    12,
+  );
+  assert.equal(
+    app.run("state.tasks.reduce((n,x)=>n+x.assignments.length,0)"),
+    11,
+  );
+  assert.equal(app.run('taskCounts(tasksFor("emp-1")).done'), 2);
+  app.run('loginAs("manager")');
+  assert.match(app.element("app").innerHTML, /Task pulse/);
+  assert.match(app.element("app").innerHTML, /Progress by employee/);
+  assert.match(app.element("app").innerHTML, /class="donut-segment"/);
+});
+
+test("employee chart click-through uses personal progress rather than overall task status", () => {
+  const app = boot();
+  app.run('loginAs("manager"); openTaskBreakdown("done","emp-1")');
+  assert.equal(app.run("page"), "tasks");
+  assert.equal(app.run("view"), "list");
+  assert.equal(app.run("filters.status"), "done");
+  assert.equal(app.run("filteredTasks().length"), 2);
+  assert.equal(
+    app.run('filteredTasks().some(x=>x.id==="task-2"&&x.status==="done")'),
+    true,
+  );
+  assert.equal(app.run('getTask("task-2").status'), "progress");
+  assert.match(app.element("app").innerHTML, /this employee’s own progress/);
+  app.run('openTaskBreakdown("done")');
+  assert.equal(app.run('filteredTasks().some(x=>x.id==="task-2")'), false);
+});
+
+test("dashboard drill-down supports waiting, unassigned and overdue work", () => {
+  const app = boot();
+  app.run('loginAs("manager"); openTaskBreakdown("open")');
+  assert.equal(app.run('filteredTasks().every(x=>x.status==="open")'), true);
+  app.run('openTaskBreakdown("","unassigned")');
+  assert.equal(app.run("filteredTasks().length"), 3);
+  app.run('openTaskBreakdown("overdue")');
+  assert.equal(
+    app.run('filteredTasks().every(x=>overdue(x)&&x.status!=="done")'),
+    true,
+  );
+  assert.equal(app.run('filteredTasks().some(x=>x.id==="task-3")'), true);
+});
+
+test("charts render empty and single-status data without invalid percentages", () => {
+  const app = boot();
+  app.run('loginAs("manager"); state.tasks=[]; render()');
+  assert.doesNotMatch(app.element("app").innerHTML, /NaN|Infinity/);
+  assert.match(app.element("app").innerHTML, /Total tasks/);
+  app.run(
+    'state=seed(); for(const x of state.tasks){x.assignments=[{employeeId:"emp-1",status:"done"}];refreshTaskStatus(x);}render()',
+  );
+  assert.equal(app.run("taskCounts(state.tasks).done"), 12);
+  assert.doesNotMatch(app.element("app").innerHTML, /NaN|Infinity/);
+  assert.match(app.element("app").innerHTML, /stroke-dasharray="100 100"/);
+});

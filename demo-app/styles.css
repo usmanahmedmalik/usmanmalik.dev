@@ -1760,3 +1760,353 @@ dialog::backdrop {
     display: none;
   }
 }
+/* Interactive operations charts */
+.metric-button {
+  display: block;
+  text-align: left;
+  font-weight: 400;
+  width: 100%;
+}
+.metric-button:hover {
+  background: #f9fcf7;
+  border-color: #98b6a3;
+  transform: translateY(-2px);
+}
+.stat-number,
+.stat-foot {
+  display: block;
+}
+.dashboard-charts {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 23px;
+  margin-bottom: 26px;
+  align-items: stretch;
+}
+.dashboard-charts .panel {
+  min-width: 0;
+}
+.dashboard-charts .panel-head {
+  padding-bottom: 12px;
+}
+.status-chart-content {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 0 23px 8px;
+}
+.donut-wrap {
+  position: relative;
+  width: 210px;
+  height: 210px;
+  flex-shrink: 0;
+}
+.status-donut {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.donut-segment {
+  cursor: pointer;
+  pointer-events: stroke;
+  transition:
+    stroke-width 0.15s,
+    filter 0.15s;
+}
+.donut-segment:hover,
+.donut-segment:focus-visible {
+  stroke-width: 31;
+  filter: brightness(0.9);
+  outline: 0;
+}
+.donut-total {
+  position: absolute;
+  inset: 62px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: transparent;
+  border: 0;
+  padding: 5px;
+  border-radius: 50%;
+}
+.donut-total:hover {
+  background: #f5f8f4;
+}
+.donut-total strong {
+  font-family: Manrope, sans-serif;
+  font-size: 38px;
+  line-height: 1.15;
+  letter-spacing: -1.5px;
+}
+.donut-total span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.chart-legend {
+  flex: 1;
+  min-width: 0;
+}
+.chart-legend-row {
+  display: flex;
+  width: 100%;
+  gap: 9px;
+  border: 0;
+  padding: 11px 8px;
+  text-align: left;
+  background: transparent;
+}
+.chart-legend-label {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 500;
+}
+.chart-legend-row strong {
+  font-size: 16px;
+}
+.chart-legend-row small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  min-width: 29px;
+  text-align: right;
+}
+.chart-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  display: inline-block;
+}
+.chart-open {
+  background: #91a9b8;
+}
+.chart-progress {
+  background: #d9aa43;
+}
+.chart-done {
+  background: #38795e;
+}
+.chart-explanation {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 8px 8px 0;
+}
+.chart-quick-filters {
+  display: flex;
+  gap: 9px;
+  border-top: 1px solid var(--line);
+  padding: 14px 23px 0;
+}
+.chart-quick-filters button {
+  flex: 1;
+  background: #f8faf9;
+  font-size: 12px;
+  padding: 10px;
+  min-width: 0;
+  justify-content: flex-start;
+}
+.chart-quick-filters button:hover {
+  border-color: #96b49f;
+  background: #edf4ec;
+}
+.chart-quick-filters .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+.chart-quick-filters strong {
+  margin-left: auto;
+  font-size: 15px;
+}
+.chart-footnote {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 14px 23px 18px;
+  line-height: 1.5;
+}
+.chart-assignment-total {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.team-chart-legend {
+  display: flex;
+  gap: 17px;
+  flex-wrap: wrap;
+  padding: 5px 23px 13px;
+}
+.team-chart-legend > span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.team-chart-rows {
+  padding: 0 23px;
+  display: grid;
+  gap: 19px;
+  max-height: 284px;
+  overflow: auto;
+}
+.team-chart-person {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 9px;
+}
+.team-chart-person .avatar {
+  height: 27px;
+  width: 27px;
+  font-size: 10px;
+}
+.team-chart-person .task-title {
+  font-size: 13px;
+}
+.team-chart-person > span:last-child {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--muted);
+}
+.team-chart-track {
+  height: 25px;
+  border-radius: 5px;
+  background: #f2f5f3;
+}
+.team-chart-stack {
+  height: 100%;
+  display: flex;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.team-chart-segment {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  min-width: 0;
+  flex-shrink: 0;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+.team-chart-segment.chart-open {
+  color: #17333f;
+}
+.team-chart-segment.chart-progress {
+  color: #473615;
+}
+.team-chart-segment:hover {
+  filter: brightness(0.9);
+}
+.team-chart-segment.chart-open:hover {
+  background: #91a9b8;
+}
+.team-chart-segment.chart-progress:hover {
+  background: #d9aa43;
+}
+.team-chart-segment.chart-done:hover {
+  background: #38795e;
+}
+.team-chart-segment:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
+}
+.filter-context {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin: 0 22px 18px;
+  padding: 14px 16px;
+  background: #f0f6ee;
+  border: 1px solid #dce9d7;
+  border-radius: 8px;
+}
+.filter-context strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.filter-context p {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 5px 0 0;
+}
+.filter-context button {
+  white-space: nowrap;
+  font-size: 12px;
+}
+@media (max-width: 1200px) {
+  .dashboard-charts {
+    grid-template-columns: 1fr;
+  }
+  .status-chart-content {
+    gap: 30px;
+  }
+  .donut-wrap {
+    width: 200px;
+    height: 200px;
+  }
+  .donut-total {
+    inset: 57px 35px;
+  }
+  .team-chart-rows {
+    max-height: 310px;
+  }
+}
+@media (max-width: 650px) {
+  .dashboard-charts {
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+  .dashboard-charts .panel-head {
+    padding: 18px 16px 10px;
+  }
+  .status-chart-content {
+    flex-direction: column;
+    gap: 0;
+    padding: 0 16px;
+  }
+  .donut-wrap {
+    width: 210px;
+    height: 210px;
+  }
+  .donut-total {
+    inset: 62px 40px;
+  }
+  .chart-legend {
+    width: 100%;
+  }
+  .chart-explanation {
+    margin-bottom: 15px;
+  }
+  .chart-quick-filters {
+    padding: 13px 16px 0;
+    flex-wrap: wrap;
+  }
+  .chart-quick-filters button {
+    flex-basis: 100%;
+  }
+  .chart-footnote {
+    margin: 13px 16px 17px;
+  }
+  .team-chart-legend {
+    padding: 5px 16px 17px;
+    gap: 12px;
+  }
+  .team-chart-rows {
+    padding: 0 16px;
+  }
+  .chart-assignment-total {
+    font-size: 11px;
+  }
+  .filter-context {
+    margin: 0 16px 16px;
+    padding: 12px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+}

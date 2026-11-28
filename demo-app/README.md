@@ -30,7 +30,8 @@ New employees get their own demo login, using the password entered by the manage
 ## Features
 
 - English and Swedish interface, dates, statuses and bilingual sample tasks.
-- Manager dashboard with status totals, overdue tasks, workload and activity.
+- Manager dashboard with clickable status totals, a task-status donut, per-employee stacked progress bars, overdue/unassigned shortcuts, workload and activity.
+- Click chart segments or legend rows to open matching tasks. Employee chart filters use that employee’s own status; overall charts count each shared task once.
 - Create and edit a common task list. Assign one shared task to several employees without duplicating it.
 - Employee overview uses **Assign task** to select from existing tasks.
 - Track open, in progress and done independently for each assigned employee. Overall status is done only when everyone finishes.
@@ -47,7 +48,7 @@ New employees get their own demo login, using the password entered by the manage
 
 ## A useful three-minute walkthrough
 
-1. Sign in as Sofia. Show the overview, overdue work and team workload.
+1. Sign in as Sofia. Click the status donut to explore waiting, in-progress and finished tasks. Click an employee’s bar segment to see that person’s matching assignments. Try the overdue and unassigned shortcuts.
 2. Create a shared task in All tasks, with a pickup, destination and deadline.
 3. Open Team, then Erik’s individual overview. Click Assign task and select that existing task. Repeat from Amir’s overview to assign the same task to him.
 4. Switch to Erik. Start the task, add a handover note and mark it done. Amir’s assignment remains open.

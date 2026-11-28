@@ -32,6 +32,43 @@ const dictionary = {
     "Create shared tasks in All tasks first.",
     "Skapa gemensamma uppgifter under Alla uppgifter först.",
   ],
+  taskPulse: ["Task pulse", "Uppgiftsstatus"],
+  taskPulseSub: ["Every task, counted once.", "Varje uppgift räknas en gång."],
+  awaitingPickup: ["Awaiting pickup", "Väntar på start"],
+  finished: ["Finished", "Slutförda"],
+  chartHint: [
+    "Select a segment or status to explore the tasks.",
+    "Välj ett segment eller en status för att se uppgifterna.",
+  ],
+  totalTasks: ["Total tasks", "Totalt antal uppgifter"],
+  teamProgress: ["Progress by employee", "Status per medarbetare"],
+  teamProgressSub: [
+    "See who is moving work forward.",
+    "Se hur arbetet går framåt i teamet.",
+  ],
+  sharedChartHelp: [
+    "Shared tasks count once per assigned employee here.",
+    "Här räknas gemensamma uppgifter en gång per tilldelad medarbetare.",
+  ],
+  assignmentsLabel: ["assignments", "tilldelningar"],
+  viewMatching: ["View matching tasks", "Visa matchande uppgifter"],
+  waitingHelp: [
+    "Open tasks include assigned work that has not started and unassigned tasks.",
+    "Öppna uppgifter omfattar tilldelat arbete som inte har påbörjats och uppgifter som inte har tilldelats.",
+  ],
+  overdueTasks: ["Overdue tasks", "Försenade uppgifter"],
+  unassignedTasks: ["Unassigned tasks", "Ej tilldelade uppgifter"],
+  employeeStatus: ["Employee status", "Medarbetarens status"],
+  employeeFilterHelp: [
+    "Statuses below show this employee’s own progress on shared tasks.",
+    "Statusarna nedan visar medarbetarens egen status för gemensamma uppgifter.",
+  ],
+  taskFilterHelp: [
+    "Statuses below show the overall progress of each shared task.",
+    "Statusarna nedan visar den samlade statusen för varje gemensam uppgift.",
+  ],
+  clearFilters: ["Clear filters", "Rensa filter"],
+  backOverview: ["Back to overview", "Tillbaka till översikten"],
   brand: ["LOGISTICS", "LOGISTIK"],
   operations: ["Operations", "Drift"],
   overview: ["Overview", "Översikt"],
@@ -1013,10 +1050,96 @@ function stats(tasks, forTeam = true) {
       ? ["availableTeam", employees().length, "team", t("activeMembers")]
       : ["unclaimed", available.length, "box", t("readyPickup")],
   ];
-  return `<div class="stats">${specs.map((s) => `<div class="stat"><div class="stat-label">${t(s[0])}${icon(s[2])}</div><div class="stat-number">${s[1].toString().padStart(2, "0")}</div><div class="stat-foot">${s[3]}</div></div>`).join("")}</div>`;
+  const clickable = isManager() && page === "overview";
+  return `<div class="stats">${specs
+    .map((s, i) => {
+      const tag = clickable ? "button" : "div";
+      const action =
+        i === 3
+          ? 'data-action="navigate" data-id="team"'
+          : `data-action="dashboard-filter" data-status="${["active", "progress", "done"][i]}"`;
+      return `<${tag} class="stat ${clickable ? "metric-button" : ""}" ${clickable ? action : ""}><span class="stat-label">${t(s[0])}${icon(s[2])}</span><span class="stat-number">${s[1].toString().padStart(2, "0")}</span><span class="stat-foot">${s[3]}</span></${tag}>`;
+    })
+    .join("")}</div>`;
 }
+function taskCounts(tasks) {
+  return Object.fromEntries(
+    ["open", "progress", "done"].map((status) => [
+      status,
+      tasks.filter((x) => x.status === status).length,
+    ]),
+  );
+}
+function chartStatusLabel(status) {
+  return t(
+    status === "open"
+      ? "awaitingPickup"
+      : status === "done"
+        ? "finished"
+        : "inProgress",
+  );
+}
+function chartFilterAttrs(status = "", employee = "") {
+  return `data-action="dashboard-filter" data-status="${esc(status)}"${employee ? ` data-employee="${esc(employee)}"` : ""}`;
+}
+function dashboardCharts() {
+  const statuses = ["open", "progress", "done"],
+    counts = taskCounts(state.tasks),
+    total = state.tasks.length;
+  const colors = { open: "#91a9b8", progress: "#d9aa43", done: "#38795e" };
+  let offset = 0;
+  const arcs = statuses
+    .map((status) => {
+      const share = total ? (counts[status] / total) * 100 : 0;
+      if (!share) return "";
+      const start = offset;
+      offset += share;
+      const label = `${chartStatusLabel(status)}: ${counts[status]}. ${t("viewMatching")}`;
+      return `<circle class="donut-segment" cx="110" cy="110" r="80" pathLength="100" fill="none" stroke="${colors[status]}" stroke-width="25" stroke-dasharray="${share === 100 ? 100 : Math.max(share - 1, 0.05)} 100" stroke-dashoffset="${-start}" transform="rotate(-90 110 110)" role="button" tabindex="0" aria-label="${esc(label)}" ${chartFilterAttrs(status)}><title>${esc(label)}</title></circle>`;
+    })
+    .join("");
+  const maxAssignments = Math.max(
+    1,
+    ...employees().map((p) => tasksFor(p.id).length),
+  );
+  const rows = employees()
+    .map((p) => {
+      const tasks = tasksFor(p.id),
+        c = taskCounts(tasks);
+      return `<div class="team-chart-row"><div class="team-chart-person">${avatar(p)}<button class="task-title" data-action="employee" data-id="${esc(p.id)}">${esc(p.name)}</button><span>${tasks.length}</span></div><div class="team-chart-track"><div class="team-chart-stack" style="width:${(tasks.length / maxAssignments) * 100}%">${statuses
+        .filter((status) => c[status] > 0)
+        .map(
+          (status) =>
+            `<button class="team-chart-segment chart-${status}" style="width:${(c[status] / tasks.length) * 100}%" ${chartFilterAttrs(status, p.id)} aria-label="${esc(p.name)} · ${esc(chartStatusLabel(status))}: ${c[status]}. ${t("viewMatching")}" title="${esc(chartStatusLabel(status))}: ${c[status]}">${c[status]}</button>`,
+        )
+        .join("")}</div></div></div>`;
+    })
+    .join("");
+  return `<div class="dashboard-charts"><section class="panel status-chart-panel" aria-labelledby="task-pulse-title"><div class="panel-head"><div><h2 id="task-pulse-title">${t("taskPulse")}</h2><p class="muted">${t("taskPulseSub")}</p></div>${button("viewAll", "navigate", "", "ghost", "tasks")}</div><div class="status-chart-content"><div class="donut-wrap"><svg viewBox="0 0 220 220" class="status-donut" role="group" aria-label="${t("taskPulse")}"><circle cx="110" cy="110" r="80" fill="none" stroke="#edf1ef" stroke-width="25"/>${arcs}</svg><button class="donut-total" ${chartFilterAttrs()} aria-label="${t("allTasks")}: ${total}"><strong>${total}</strong><span>${t("totalTasks")}</span></button></div><div class="chart-legend">${statuses.map((status) => `<button class="chart-legend-row" ${chartFilterAttrs(status)} aria-label="${esc(chartStatusLabel(status))}: ${counts[status]}. ${t("viewMatching")}"><span class="chart-swatch chart-${status}" aria-hidden="true"></span><span class="chart-legend-label">${chartStatusLabel(status)}</span><strong>${counts[status]}</strong><small>${total ? Math.round((counts[status] / total) * 100) : 0}%</small></button>`).join("")}<p class="chart-explanation">${t("waitingHelp")}</p></div></div><div class="chart-quick-filters"><button ${chartFilterAttrs("overdue")}>${icon("clock")}<span>${t("overdueTasks")}</span><strong>${state.tasks.filter(overdue).length}</strong></button><button ${chartFilterAttrs("", "unassigned")}>${icon("box")}<span>${t("unassignedTasks")}</span><strong>${availableTasks().length}</strong></button></div><p class="chart-footnote">${t("chartHint")}</p></section><section class="panel team-chart-panel" aria-labelledby="team-progress-title"><div class="panel-head"><div><h2 id="team-progress-title">${t("teamProgress")}</h2><p class="muted">${t("teamProgressSub")}</p></div><span class="chart-assignment-total">${state.tasks.reduce((n, x) => n + x.assignments.length, 0)} ${t("assignmentsLabel")}</span></div><div class="team-chart-legend">${statuses.map((status) => `<span><i class="chart-swatch chart-${status}" aria-hidden="true"></i>${chartStatusLabel(status)}</span>`).join("")}</div><div class="team-chart-rows">${rows || `<p class="muted small">${t("noEmployees")}</p>`}</div><p class="chart-footnote">${t("sharedChartHelp")}</p></section></div>`;
+}
+function openTaskBreakdown(status = "", employee = "") {
+  if (!isManager()) return;
+  page = "tasks";
+  view = "list";
+  mobileOpen = false;
+  filters = {
+    search: "",
+    status: ["open", "progress", "done", "active", "overdue"].includes(status)
+      ? status
+      : "",
+    assignee:
+      employee === "unassigned" || employees().some((p) => p.id === employee)
+        ? employee
+        : "",
+    priority: "",
+  };
+  closeModal();
+  render();
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
 function managerDashboard() {
-  return `${pageHeading(`${t("welcome")} ${esc(user().name.split(" ")[0])}.`, t("overviewSub"), button("newTask", "new-task", "plus", "primary"))}<div class="date-label" style="margin-top:-13px;margin-bottom:23px">${icon("calendar")}${new Intl.DateTimeFormat(locale(), { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Stockholm" }).format(new Date())} · Jönköping</div>${stats(state.tasks)}<div class="dashboard-grid"><section class="panel"><div class="panel-head"><div><h2>${t("taskOverview")}</h2><p class="muted">${t("acrossTeam")} · ${t("localTime")}</p></div>${button("viewAll", "navigate", "", "ghost", "tasks")}</div>${taskTable(sortTasks(state.tasks).slice(0, 7))}<div class="table-footer"><span>${t("showing")} ${Math.min(7, state.tasks.length)} ${t("of")} ${state.tasks.length} ${t("taskCount")}</span><span>${t("localSaved")}</span></div></section><div class="section-stack"><section class="panel"><div class="panel-head"><h2>${t("hub")}</h2>${icon("pin")}</div><div class="mini-map">${mapSvg()}<span class="map-overlay">${t("schematic")}</span></div><div class="hub-info"><strong>${t("hubSub")}</strong><p>${t("hubAddress")}</p><div class="hub-numbers"><div><strong>${new Set(state.tasks.map((x) => (typeof x.destination === "object" ? x.destination.en : x.destination))).size.toString().padStart(2, "0")}</strong><small>${t("localRoutes")}</small></div><div><strong>${state.tasks
+  return `${pageHeading(`${t("welcome")} ${esc(user().name.split(" ")[0])}.`, t("overviewSub"), button("newTask", "new-task", "plus", "primary"))}<div class="date-label" style="margin-top:-13px;margin-bottom:23px">${icon("calendar")}${new Intl.DateTimeFormat(locale(), { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Stockholm" }).format(new Date())} · Jönköping</div>${stats(state.tasks)}${dashboardCharts()}<div class="dashboard-grid"><section class="panel"><div class="panel-head"><div><h2>${t("taskOverview")}</h2><p class="muted">${t("acrossTeam")} · ${t("localTime")}</p></div>${button("viewAll", "navigate", "", "ghost", "tasks")}</div>${taskTable(sortTasks(state.tasks).slice(0, 7))}<div class="table-footer"><span>${t("showing")} ${Math.min(7, state.tasks.length)} ${t("of")} ${state.tasks.length} ${t("taskCount")}</span><span>${t("localSaved")}</span></div></section><div class="section-stack"><section class="panel"><div class="panel-head"><h2>${t("hub")}</h2>${icon("pin")}</div><div class="mini-map">${mapSvg()}<span class="map-overlay">${t("schematic")}</span></div><div class="hub-info"><strong>${t("hubSub")}</strong><p>${t("hubAddress")}</p><div class="hub-numbers"><div><strong>${new Set(state.tasks.map((x) => (typeof x.destination === "object" ? x.destination.en : x.destination))).size.toString().padStart(2, "0")}</strong><small>${t("localRoutes")}</small></div><div><strong>${state.tasks
     .filter((x) => x.assignments.length === 0)
     .length.toString()
     .padStart(
@@ -1043,16 +1166,27 @@ function sortTasks(items) {
 }
 function taskTable(items, employeeContext = "") {
   if (!items.length) return empty("noTasks", "noTasksSub");
-  return `<div class="table-wrap"><table><thead><tr><th>${t("task")}</th><th>${t("status")}</th><th>${t("assignee")}</th><th>${t("priority")}</th><th>${t("due")}</th></tr></thead><tbody>${items.map((x) => `<tr><td><button class="task-title" data-action="detail" data-id="${esc(x.id)}">${esc(localText(x.title))}</button><div class="task-meta"><span class="id-label">${esc(x.ref)}</span>${icon("pin")}${esc(localText(x.destination))}</div></td><td>${badge(x)}${employeeContext ? "" : assignmentProgress(x)}</td><td>${taskPeople(x)}</td><td>${priority(x)}</td><td>${due(x)}</td></tr>`).join("")}</tbody></table></div>`;
+  return `<div class="table-wrap"><table><thead><tr><th>${t("task")}</th><th>${t(employeeContext ? "employeeStatus" : "overallStatus")}</th><th>${t("assignee")}</th><th>${t("priority")}</th><th>${t("due")}</th></tr></thead><tbody>${items.map((x) => `<tr><td><button class="task-title" data-action="detail" data-id="${esc(x.id)}">${esc(localText(x.title))}</button><div class="task-meta"><span class="id-label">${esc(x.ref)}</span>${icon("pin")}${esc(localText(x.destination))}</div></td><td>${badge(x)}${employeeContext ? "" : assignmentProgress(x)}</td><td>${taskPeople(x)}</td><td>${priority(x)}</td><td>${due(x)}</td></tr>`).join("")}</tbody></table></div>`;
 }
 function empty(title, sub) {
   return `<div class="empty">${icon("box")}<h3>${t(title)}</h3>${t(sub)}</div>`;
 }
 function filteredTasks(base = state.tasks) {
+  const employee = employees().find((p) => p.id === filters.assignee);
+  const candidates = employee
+    ? base
+        .filter((x) => assignmentFor(x, employee.id))
+        .map((x) => ({ ...x, status: assignmentFor(x, employee.id).status }))
+    : base;
   return sortTasks(
-    base.filter(
+    candidates.filter(
       (x) =>
-        (!filters.status || x.status === filters.status) &&
+        (!filters.status ||
+          (filters.status === "active"
+            ? x.status !== "done"
+            : filters.status === "overdue"
+              ? overdue(x)
+              : x.status === filters.status)) &&
         (!filters.assignee ||
           (filters.assignee === "unassigned"
             ? x.assignments.length === 0
@@ -1078,7 +1212,11 @@ function options(values, selected, blank = "") {
 }
 function taskToolbar() {
   return `<div class="toolbar"><div class="search">${icon("search")}<input id="task-search" type="search" aria-label="${t("search")}" placeholder="${t("search")}" value="${esc(filters.search)}"></div><select data-filter="status" aria-label="${t("status")}">${options(
-    ["open", "progress", "done"].map((x) => [x, t(x)]),
+    [
+      ["active", t("activeTasks")],
+      ["overdue", t("overdueTasks")],
+      ...["open", "progress", "done"].map((x) => [x, t(x)]),
+    ],
     filters.status,
     "allStatuses",
   )}</select><select data-filter="assignee" aria-label="${t("assignee")}">${options([["unassigned", t("unassigned")], ...employees().map((p) => [p.id, p.name])], filters.assignee, "allEmployees")}</select><select data-filter="priority" aria-label="${t("priority")}">${options(
@@ -1087,20 +1225,20 @@ function taskToolbar() {
     "allPriorities",
   )}</select><div class="view-toggle">${["list", "board"].map((v) => `<button class="${view === v ? "active" : ""}" data-action="view" data-id="${v}" title="${t(v)}" aria-label="${t(v)}" aria-pressed="${view === v}">${icon(v)}</button>`).join("")}</div></div>`;
 }
-function taskCard(x, employeeMode = false) {
+function taskCard(x, employeeMode = false, employeeContext = "") {
   const own = assignmentFor(x),
     claimable = x.assignments.length === 0;
-  return `<article class="task-card"><div style="display:flex;justify-content:space-between;gap:8px">${badge(x)}${priority(x)}</div><button class="task-title" data-action="detail" data-id="${esc(x.id)}">${esc(localText(x.title))}</button><div class="task-meta">${icon("box")}${esc(localText(x.cargo)) || esc(x.ref)}</div><div class="task-meta" style="margin-top:13px;align-items:flex-start">${icon("pin")}<span>${esc(localText(x.pickup))}<br><span style="line-height:2">${esc(localText(x.destination))}</span></span></div><div class="card-end">${employeeMode ? `<span class="muted tiny">${t("dueAt")}</span>` : taskPeople(x)}${due(x)}</div>${!employeeMode ? assignmentProgress(x) : claimable ? button("pickUp", "claim", "plus", "primary", x.id) : own?.status === "open" ? button("startTask", "start", "truck", "primary", x.id) : own?.status === "progress" ? button("markDone", "finish", "check", "primary", x.id) : button("viewDetails", "detail", "", "", x.id)}</article>`;
+  return `<article class="task-card"><div style="display:flex;justify-content:space-between;gap:8px">${badge(x)}${priority(x)}</div><button class="task-title" data-action="detail" data-id="${esc(x.id)}">${esc(localText(x.title))}</button><div class="task-meta">${icon("box")}${esc(localText(x.cargo)) || esc(x.ref)}</div><div class="task-meta" style="margin-top:13px;align-items:flex-start">${icon("pin")}<span>${esc(localText(x.pickup))}<br><span style="line-height:2">${esc(localText(x.destination))}</span></span></div><div class="card-end">${employeeMode ? `<span class="muted tiny">${t("dueAt")}</span>` : taskPeople(x)}${due(x)}</div>${!employeeMode ? (employeeContext ? "" : assignmentProgress(x)) : claimable ? button("pickUp", "claim", "plus", "primary", x.id) : own?.status === "open" ? button("startTask", "start", "truck", "primary", x.id) : own?.status === "progress" ? button("markDone", "finish", "check", "primary", x.id) : button("viewDetails", "detail", "", "", x.id)}</article>`;
 }
 
-function taskBoard(items) {
+function taskBoard(items, employeeContext = "") {
   return `<div class="board">${["open", "progress", "done"]
     .map(
       (s) =>
         `<section class="board-column"><div class="board-heading"><span class="badge ${s}">${t(s)}</span><span class="muted">${items.filter((x) => x.status === s).length}</span></div>${
           items
             .filter((x) => x.status === s)
-            .map((x) => taskCard(x))
+            .map((x) => taskCard(x, false, employeeContext))
             .join("") ||
           `<p class="tiny muted" style="padding:12px 0">${t("noTasks")}</p>`
         }</section>`,
@@ -1108,8 +1246,12 @@ function taskBoard(items) {
     .join("")}</div>`;
 }
 function managerTasks() {
-  const items = filteredTasks();
-  return `${pageHeading(t("allTasks"), t("taskSub"), button("newTask", "new-task", "plus", "primary"))}<section class="panel"><div class="panel-head"><h2>${t("taskOverview")} <span class="muted small">(${state.tasks.length})</span></h2></div>${taskToolbar()}${view === "board" ? taskBoard(items) : taskTable(items)}<div class="table-footer"><span>${t("showing")} ${items.length} ${t("of")} ${state.tasks.length} ${t("taskCount")}</span><span>${t("localTime")}</span></div></section>`;
+  const items = filteredTasks(),
+    employee = employees().find((p) => p.id === filters.assignee);
+  const selected = Boolean(
+    filters.status || filters.assignee || filters.priority || filters.search,
+  );
+  return `${pageHeading(t("allTasks"), t("taskSub"), button("newTask", "new-task", "plus", "primary"))}<section class="panel"><div class="panel-head"><h2>${t("taskOverview")} <span class="muted small">(${state.tasks.length})</span></h2>${button("backOverview", "navigate", "", "ghost", "overview")}</div>${taskToolbar()}${selected ? `<div class="filter-context"><div><strong>${employee ? esc(employee.name) : filters.assignee === "unassigned" ? t("unassignedTasks") : t("acrossTeam")}${filters.status ? " · " + t(filters.status === "active" ? "activeTasks" : filters.status === "overdue" ? "overdueTasks" : filters.status) : ""} <span>(${items.length})</span></strong><p>${t(employee ? "employeeFilterHelp" : "taskFilterHelp")}</p></div>${button("clearFilters", "clear-filters", "close", "ghost")}</div>` : ""}${view === "board" ? taskBoard(items, employee?.id ?? "") : taskTable(items, employee?.id ?? "")}<div class="table-footer"><span>${t("showing")} ${items.length} ${t("of")} ${state.tasks.length} ${t("taskCount")}</span><span>${t("localTime")}</span></div></section>`;
 }
 function teamPage() {
   return `${pageHeading(t("team"), t("teamSub"), button("addEmployee", "add-employee", "plus", "primary"))}<div class="employee-grid">${employees()
@@ -1398,6 +1540,15 @@ function dispatch(event) {
     navigate(id);
     return;
   }
+  if (a === "dashboard-filter") {
+    openTaskBreakdown(b.dataset.status, b.dataset.employee);
+    return;
+  }
+  if (a === "clear-filters" && isManager()) {
+    filters = { search: "", status: "", assignee: "", priority: "" };
+    render();
+    return;
+  }
   if (a === "new-task") {
     taskForm();
     return;
@@ -1635,6 +1786,15 @@ async function submit(event) {
 document.getElementById("app").addEventListener("click", dispatch);
 modal.addEventListener("click", dispatch);
 document.addEventListener("submit", submit);
+document.addEventListener("keydown", (event) => {
+  if (
+    (event.key === "Enter" || event.key === " ") &&
+    event.target.closest(".donut-segment")
+  ) {
+    event.preventDefault();
+    dispatch(event);
+  }
+});
 document.addEventListener("change", (event) => {
   const key = event.target.dataset.filter;
   if (key && Object.hasOwn(filters, key)) {
