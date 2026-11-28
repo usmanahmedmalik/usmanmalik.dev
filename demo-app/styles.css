@@ -2623,96 +2623,89 @@ dialog::backdrop {
     font-size: 18px;
   }
 }
-/* Bonway Jönköping department concept */
+/* Neutral regional shipping station */
 :root {
-  --ink: #30262c;
-  --muted: #7b7278;
-  --line: #e8e3e6;
-  --paper: #f6f6f7;
+  --ink: #253849;
+  --muted: #72808d;
+  --line: #dfe7ee;
+  --paper: #f4f7fa;
   --green: #35775d;
-  --lime: #ffdddd;
-  --navy: #301b23;
-  --red: #b01f1f;
+  --lime: #dceefe;
+  --navy: #152b3c;
+  --red: #b04a3c;
 }
 .sidebar,
 .login-hero {
-  background: #301b23;
+  background: #152b3c;
 }
-.bonway-brand {
+.station-brand {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
+  flex-direction: row;
+  align-items: center;
+  gap: 11px;
 }
-.bonway-brand img {
-  display: block;
-  width: 155px;
-  max-width: 100%;
-  height: auto;
-}
-.bonway-brand small {
+
+.station-brand small {
   font-family: "DM Sans", system-ui, sans-serif;
   font-weight: 500;
   font-size: 9px;
   letter-spacing: 2px;
-  color: #d6bec7;
+  color: #c2d4e4;
 }
-.login-hero .bonway-brand img {
-  width: 210px;
-}
-.login-hero .bonway-brand small {
+
+.login-hero .station-brand small {
   font-size: 10px;
 }
 .nav button {
-  color: #d5c1c8;
+  color: #b9cbdc;
 }
 .nav button.active {
-  background: #552a36;
-  color: #ffdfdf;
+  background: #29475e;
+  color: #d9edfc;
 }
 .nav button:hover {
-  background: #492530;
+  background: #223e54;
 }
 .nav-count {
-  background: #69404a;
+  background: #375d78;
 }
 .hub-card {
-  border-color: #65434e;
+  border-color: #3d5e77;
 }
 .hub-card .small,
 .side-profile small {
-  color: #bfa4af;
+  color: #9bb5c9;
 }
 button.primary {
-  background: #b01f1f;
-  border-color: #b01f1f;
+  background: #245f89;
+  border-color: #245f89;
 }
 button.primary:hover {
-  background: #921919;
+  background: #1b4c71;
 }
 .lang button.selected {
-  background: #b01f1f;
+  background: #245f89;
 }
 .demo-pill {
-  color: #96565d;
-  border-color: #f1d9db;
-  background: #fbf0f0;
+  color: #55778f;
+  border-color: #dce7f0;
+  background: #f0f5f9;
 }
 .metric-button:hover {
-  background: #fffcfc;
-  border-color: #cda3a7;
+  background: #f8fbfd;
+  border-color: #aac4d7;
 }
 .donut-total:hover {
-  background: #fcf5f5;
+  background: #f3f7fb;
 }
 .chart-progress {
-  background: #b01f1f;
+  background: #245f89;
 }
 .team-chart-segment.chart-progress {
   color: white;
 }
 .team-chart-segment.chart-progress:hover {
-  background: #b01f1f;
+  background: #245f89;
 }
 .chart-open {
   background: #a4a5b4;
@@ -2721,16 +2714,16 @@ button.primary:hover {
   background: #a4a5b4;
 }
 .filter-context {
-  background: #faf3f4;
-  border-color: #efdedf;
+  background: #f1f6fa;
+  border-color: #dce8f0;
 }
 .badge.open {
   background: #f0eff4;
   color: #77728d;
 }
 .badge.progress {
-  background: #fbecee;
-  color: #aa424c;
+  background: #edf4fb;
+  color: #356b94;
 }
 .region-table {
   min-width: 690px;
@@ -2755,8 +2748,8 @@ button.primary:hover {
 .region-code {
   display: inline-flex;
   padding: 6px 9px;
-  background: #f9edef;
-  color: #a4434d;
+  background: #edf4fb;
+  color: #3b6b91;
   border-radius: 6px;
   font-size: 12px;
   letter-spacing: 1px;
@@ -2816,14 +2809,14 @@ button.primary:hover {
   align-items: center;
   gap: 11px;
   border: 1px solid var(--line);
-  background: #faf7f8;
+  background: #f4f7fa;
   padding: 17px;
   border-radius: 8px;
   font-size: 14px;
   margin: 20px 0;
 }
 .station-detail .icon {
-  color: #a4434d;
+  color: #3b6b91;
 }
 .station-detail small {
   display: block;
@@ -2855,15 +2848,12 @@ button.primary:hover {
   margin-top: 40px;
 }
 .login-hero h1 span {
-  color: #ffdddd;
+  color: #dceefe;
 }
 .hero-footer {
-  color: #d0b7c0;
+  color: #adc5d8;
 }
 @media (max-width: 1200px) {
-  .bonway-brand img {
-    width: 145px;
-  }
   .section-stack {
     grid-template-columns: 1fr 1fr;
   }
@@ -2881,16 +2871,37 @@ button.primary:hover {
   .section-stack {
     grid-template-columns: 1fr;
   }
-  .bonway-brand img {
-    width: 155px;
-  }
-  .login-hero .bonway-brand img {
-    width: 175px;
-  }
+
   .login-hero h1 {
     font-size: 37px;
   }
   .region-timing {
     gap: 10px;
   }
+}
+
+.station-brand .brand-mark {
+  width: 39px;
+  height: 42px;
+  background: #dceefe;
+  color: #245f89;
+}
+.station-brand .brand-mark .icon {
+  width: 25px;
+  height: 25px;
+}
+.station-wordmark {
+  font-size: 23px;
+  line-height: 1.15;
+}
+.station-brand small {
+  font-size: 8px;
+  letter-spacing: 1.1px;
+  margin-top: 7px;
+}
+.login-hero .station-wordmark {
+  font-size: 27px;
+}
+.login-hero .station-brand small {
+  font-size: 9px;
 }

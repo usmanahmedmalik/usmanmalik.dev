@@ -76,7 +76,7 @@ function boot(shared = new Map(), session = new Map()) {
   };
 }
 
-test("the Bonway demo contains exactly the five requested shipping regions and station accounts", () => {
+test("the station demo contains exactly the five requested shipping regions and station accounts", () => {
   const app = boot();
   assert.equal(app.run("validState(state)"), true);
   assert.deepEqual(
@@ -87,7 +87,7 @@ test("the Bonway demo contains exactly the five requested shipping regions and s
   assert.equal(app.run("employees().length"), 3);
   assert.equal(
     app.run(
-      'employees().every(p=>p.job==="stationOperator"&&p.email.endsWith("@bonway.demo"))',
+      'employees().every(p=>p.job==="stationOperator"&&p.email.endsWith("@station.demo"))',
     ),
     true,
   );
@@ -223,7 +223,7 @@ test("all primary screens are region-specific in both languages", () => {
       app.run(`navigate(${JSON.stringify(page)})`);
       assert.doesNotMatch(
         app.element("app").innerHTML,
-        /Vättern|vättern|vattern|Torsvik|Huskvarna|Nässjö|Vaggeryd|\bTasks\b|\bTask\b|Uppgifter|Uppgift|Create region|Skapa region/i,
+        /Bonway|Vättern|vättern|vattern|Torsvik|Huskvarna|Nässjö|Vaggeryd|\bTasks\b|\bTask\b|Uppgifter|Uppgift|Create region|Skapa region/i,
       );
     }
     app.run(
@@ -300,7 +300,7 @@ test("outside premises blocks both quick access and email sign-in while manager 
     count = app.run("state.attendance.length");
   assert.equal(app.run('premisesMode="outside";loginAs("emp-1")'), false);
   await app.run(
-    'submit({target:new HTMLFormElement("login-form",{email:"erik@bonway.demo",password:"Demo2026!"}),preventDefault(){}})',
+    'submit({target:new HTMLFormElement("login-form",{email:"erik@station.demo",password:"Demo2026!"}),preventDefault(){}})',
   );
   assert.equal(app.run("user()"), undefined);
   assert.equal(app.run("state.attendance.length"), count);
@@ -311,7 +311,7 @@ test("outside premises blocks both quick access and email sign-in while manager 
 test("inside sign-in records one session that survives reload and closes on explicit sign-out", async () => {
   const app = boot();
   await app.run(
-    'submit({target:new HTMLFormElement("login-form",{email:"erik@bonway.demo",password:"Demo2026!"}),preventDefault(){}})',
+    'submit({target:new HTMLFormElement("login-form",{email:"erik@station.demo",password:"Demo2026!"}),preventDefault(){}})',
   );
   const id = app.run("currentAttendance().id"),
     at = app.run("currentAttendance().loginAt");
@@ -437,15 +437,15 @@ test("both languages cover the new workflow without unresolved interface keys", 
   );
 });
 
-test("new Bonway data is separate from the previous logistics concept and corrupted data recovers", () => {
+test("new station data is separate from the previous logistics concept and corrupted data recovers", () => {
   const old = new Map([
     ["vattern-logistics-demo-v1", '{"version":3,"tasks":["old"]}'],
   ]);
   const app = boot(old);
-  assert.equal(app.run("state.concept"), "bonway-station");
+  assert.equal(app.run("state.concept"), "regional-station");
   assert.equal(app.run("state.regions.length"), 5);
   assert.equal(app.run('state.regions.some(x=>x.title==="old")'), false);
-  const broken = boot(new Map([["bonway-station-demo-v1", "{broken"]]));
+  const broken = boot(new Map([["station-shipping-demo-v1", "{broken"]]));
   assert.equal(broken.run("validState(state)"), true);
 });
 
@@ -463,18 +463,57 @@ test("managers can add a station operator and assign an existing shipping region
   const app = boot();
   app.run('loginAs("manager")');
   await app.run(
-    'submit({target:new HTMLFormElement("employee-form",{name:"Demo Operator",email:"operator@bonway.demo",password:"Demo2026!",job:"stationOperator"}),preventDefault(){}})',
+    'submit({target:new HTMLFormElement("employee-form",{name:"Demo Operator",email:"operator@station.demo",password:"Demo2026!",job:"stationOperator"}),preventDefault(){}})',
   );
   assert.equal(app.run("employees().length"), 4);
   assert.equal(
-    app.run('state.people.find(p=>p.email==="operator@bonway.demo").job'),
+    app.run('state.people.find(p=>p.email==="operator@station.demo").job'),
     "stationOperator",
   );
   app.run(
-    'closeModal();const added=state.people.find(p=>p.email==="operator@bonway.demo");assignRegionToEmployee("region-varnamo",added.id);loginAs(added.id)',
+    'closeModal();const added=state.people.find(p=>p.email==="operator@station.demo");assignRegionToEmployee("region-varnamo",added.id);loginAs(added.id)',
   );
   assert.equal(app.run("regionsFor(session).length"), 1);
   assert.match(app.element("app").innerHTML, /Värnamo/);
   assert.match(app.element("app").innerHTML, /Start scanning/);
   assert.equal(app.run("state.regions.length"), 5);
+});
+
+test("existing browser records migrate to neutral branding without losing attendance or assignments", () => {
+  const app = boot();
+  app.run(
+    'loginAs("emp-1");getRegion("region-goteborg").notes.push({id:"keep-note",text:"Keep this handover.",userId:"emp-1",at:new Date().toISOString()});save()',
+  );
+  const recordId = app.run("currentAttendance().id");
+  const prior = JSON.parse(app.run("JSON.stringify(state)"));
+  prior.concept = "bonway-station";
+  prior.people.forEach(
+    (p) => (p.email = p.email.replace("@station.demo", "@bonway.demo")),
+  );
+  prior.regions.forEach((r) => (r.ref = r.ref.replace(/^REG-/, "BW-")));
+  const oldData = new Map([
+    ["bonway-station-demo-v1", JSON.stringify(prior)],
+    ["bonway-language", "sv"],
+  ]);
+  const oldSession = new Map([
+    ["bonway-session", "emp-1"],
+    ["bonway-attendance-session", recordId],
+    ["bonway-demo-location", "inside"],
+  ]);
+  const migrated = boot(oldData, oldSession);
+  assert.equal(migrated.run("state.concept"), "regional-station");
+  assert.equal(migrated.run("lang"), "sv");
+  assert.equal(migrated.run("user().email"), "erik@station.demo");
+  assert.equal(migrated.run("currentAttendance().id"), recordId);
+  assert.equal(
+    migrated.run('getRegion("region-goteborg").notes[0].text'),
+    "Keep this handover.",
+  );
+  assert.equal(migrated.run("state.attendance.length"), 22);
+  assert.equal(migrated.run('getRegion("region-goteborg").ref'), "REG-GBG");
+  assert.doesNotMatch(migrated.element("app").innerHTML, /bonway/i);
+  migrated.run("logoutSession()");
+  assert.equal(oldSession.has("bonway-session"), false);
+  assert.equal(oldSession.has("bonway-attendance-session"), false);
+  assert.equal(boot(oldData, oldSession).run("user()"), undefined);
 });

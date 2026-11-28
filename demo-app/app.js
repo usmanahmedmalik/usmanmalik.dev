@@ -1,9 +1,17 @@
 "use strict";
-const KEY = "bonway-station-demo-v1",
-  LANG_KEY = "bonway-language",
-  SESSION_KEY = "bonway-session",
-  ATTENDANCE_SESSION_KEY = "bonway-attendance-session",
-  LOCATION_KEY = "bonway-demo-location";
+const KEY = "station-shipping-demo-v1",
+  LANG_KEY = "station-language",
+  SESSION_KEY = "station-session",
+  ATTENDANCE_SESSION_KEY = "station-attendance-session",
+  LOCATION_KEY = "station-demo-location";
+// Read prior demo records once without changing assignments or recorded times.
+const LEGACY_KEYS = {
+  [KEY]: "bonway-station-demo-v1",
+  [LANG_KEY]: "bonway-language",
+  [SESSION_KEY]: "bonway-session",
+  [ATTENDANCE_SESSION_KEY]: "bonway-attendance-session",
+  [LOCATION_KEY]: "bonway-demo-location",
+};
 const dictionary = {
   teamMembersLabel: ["employees assigned", "medarbetare tilldelade"],
   assignRegion: ["Assign regions", "Tilldela regioner"],
@@ -233,7 +241,7 @@ const dictionary = {
   of: ["of", "av"],
   localSaved: ["Saved in this browser", "Sparat i den här webbläsaren"],
   hub: ["Jönköping station", "Jönköpingsstationen"],
-  hubSub: ["Bonway · Jönköping department", "Bonway · Avdelning Jönköping"],
+  hubSub: ["Jönköping shipping station", "Utlastningsstation Jönköping"],
   schematic: [
     "SHIPPING AREAS · SCHEMATIC",
     "UTLASTNINGSOMRÅDEN · SCHEMATISK BILD",
@@ -380,8 +388,8 @@ const dictionary = {
   reset: ["Reset demo", "Återställ demo"],
   resetConfirm: ["Start fresh?", "Börja om?"],
   resetExplanation: [
-    "Your demo assignments, station notes and history will be replaced with fresh Bonway sample data.",
-    "Dina demotilldelningar, stationsanteckningar och historik ersätts med nya Bonway-exempeldata.",
+    "Your demo assignments, station notes and history will be replaced with fresh station sample data.",
+    "Dina demotilldelningar, stationsanteckningar och historik ersätts med nya exempeldata för stationen.",
   ],
   resetDone: [
     "Demo reset. Ready for a fresh start.",
@@ -401,8 +409,8 @@ const dictionary = {
     "Sparade demodata kunde inte läsas. En ny demo har laddats.",
   ],
   footer: [
-    "Bonway · Jönköping department concept demo.",
-    "Bonway · Konceptdemo för avdelning Jönköping.",
+    "Jönköping · Regional shipping demo.",
+    "Jönköping · Demo för regional utlastning.",
   ],
   demoOnly: ["Demo only", "Endast demo"],
   doneMessage: [
@@ -453,7 +461,10 @@ function readStorage(key) {
     return null;
   }
 }
-let lang = readStorage(LANG_KEY) === "sv" ? "sv" : "en";
+let lang =
+  (readStorage(LANG_KEY) ?? readStorage(LEGACY_KEYS[LANG_KEY])) === "sv"
+    ? "sv"
+    : "en";
 const t = (k) => dictionary[k]?.[lang === "sv" ? 1 : 0] ?? k;
 const esc = (v) =>
   String(v ?? "").replace(
@@ -496,7 +507,7 @@ function seed() {
     {
       id: "manager",
       name: "Sofia Lindberg",
-      email: "sofia@bonway.demo",
+      email: "sofia@station.demo",
       password: "Demo2026!",
       role: "manager",
       job: "manager",
@@ -506,7 +517,7 @@ function seed() {
     {
       id: "emp-1",
       name: "Erik Andersson",
-      email: "erik@bonway.demo",
+      email: "erik@station.demo",
       password: "Demo2026!",
       role: "employee",
       job: "stationOperator",
@@ -516,7 +527,7 @@ function seed() {
     {
       id: "emp-2",
       name: "Lina Karlsson",
-      email: "lina@bonway.demo",
+      email: "lina@station.demo",
       password: "Demo2026!",
       role: "employee",
       job: "stationOperator",
@@ -526,7 +537,7 @@ function seed() {
     {
       id: "emp-3",
       name: "Amir Nilsson",
-      email: "amir@bonway.demo",
+      email: "amir@station.demo",
       password: "Demo2026!",
       role: "employee",
       job: "stationOperator",
@@ -564,7 +575,7 @@ function seed() {
     name,
     title: name,
     code,
-    ref: "BW-" + code,
+    ref: "REG-" + code,
     description: pair(
       `Process the shipments for ${name} at the Jönköping shipping station. Start scanning when you begin and mark the region as done when your work is finished.`,
       `Hantera försändelserna till ${name} vid utlastningsstationen i Jönköping. Starta skanningen när du börjar och markera regionen som klar när ditt arbete är färdigt.`,
@@ -601,7 +612,7 @@ function seed() {
   ];
   return {
     version: 1,
-    concept: "bonway-station",
+    concept: "regional-station",
     people,
     regions,
     activity,
@@ -687,7 +698,7 @@ function validState(s) {
   ];
   return (
     s?.version === 1 &&
-    s.concept === "bonway-station" &&
+    s.concept === "regional-station" &&
     Array.isArray(s.people) &&
     s.people.some((p) => p.id === "manager" && p.role === "manager") &&
     s.people.every(
@@ -748,7 +759,7 @@ function validState(s) {
 
 function loadState() {
   try {
-    const raw = readStorage(KEY);
+    const raw = readStorage(KEY) ?? readStorage(LEGACY_KEYS[KEY]);
     if (raw) {
       const s = migrateState(JSON.parse(raw));
       if (validState(s)) {
@@ -763,6 +774,19 @@ function loadState() {
   return seed();
 }
 function migrateState(data) {
+  if (data?.concept === "bonway-station" && Array.isArray(data.people)) {
+    data.concept = "regional-station";
+    for (const person of data.people) {
+      if (typeof person.email === "string")
+        person.email = person.email.replace(/@bonway\.demo$/i, "@station.demo");
+    }
+  }
+  if (data?.concept === "regional-station" && Array.isArray(data.regions)) {
+    for (const region of data.regions) {
+      if (typeof region.ref === "string")
+        region.ref = region.ref.replace(/^BW-/, "REG-");
+    }
+  }
   return data;
 }
 
@@ -829,7 +853,7 @@ function setEmployeeRegions(targetId, ids) {
 
 function readSession() {
   try {
-    return sessionStorage.getItem(SESSION_KEY);
+    return readTabValue(SESSION_KEY);
   } catch {
     return null;
   }
@@ -838,11 +862,15 @@ function setSession(value) {
   try {
     if (value === null) sessionStorage.removeItem(SESSION_KEY);
     else sessionStorage.setItem(SESSION_KEY, value);
+    sessionStorage.removeItem(LEGACY_KEYS[SESSION_KEY]);
   } catch {}
 }
 function readTabValue(key) {
   try {
-    return sessionStorage.getItem(key);
+    return (
+      sessionStorage.getItem(key) ??
+      (LEGACY_KEYS[key] ? sessionStorage.getItem(LEGACY_KEYS[key]) : null)
+    );
   } catch {
     return null;
   }
@@ -851,6 +879,7 @@ function setTabValue(key, value) {
   try {
     if (value === null) sessionStorage.removeItem(key);
     else sessionStorage.setItem(key, value);
+    if (LEGACY_KEYS[key]) sessionStorage.removeItem(LEGACY_KEYS[key]);
   } catch {}
 }
 let premisesMode =
@@ -940,7 +969,7 @@ const avatar = (p, large = false) =>
       .join(""),
   )}</span>`;
 const brand = () =>
-  `<div class="brand bonway-brand"><img src="assets/bonway-logo.png" alt="Bonway"><small>${t("brand")}</small></div>`;
+  `<div class="brand station-brand"><span class="brand-mark">${icon("box")}</span><div class="station-wordmark">Station<small>${t("brand")}</small></div></div>`;
 const langs = () =>
   `<div class="lang" role="group" aria-label="${t("language")}"><button data-action="lang" data-id="en" class="${lang === "en" ? "selected" : ""}" aria-pressed="${lang === "en"}">EN</button><button data-action="lang" data-id="sv" class="${lang === "sv" ? "selected" : ""}" aria-pressed="${lang === "sv"}">SV</button></div>`;
 const button = (label, action, ico = "", cls = "", id = "") =>
@@ -1046,11 +1075,11 @@ function structuredCloneText(value) {
   return typeof value === "object" && value !== null ? { ...value } : value;
 }
 function mapSvg() {
-  return `<svg viewBox="0 0 460 230" role="img" aria-label="${t("schematic")}"><rect width="460" height="230" fill="#f6f3f4"/><g stroke="#ddd4d7" stroke-width="1" fill="none"><path d="M0 45h460M0 100h460M0 155h460M0 210h460M60 0v230M130 0v230M200 0v230M270 0v230M340 0v230M410 0v230"/></g><g stroke="#b01f1f" stroke-width="2" stroke-dasharray="5 5" fill="none"><path d="M234 116 70 92M234 116 190 38M234 116 379 94M234 116 252 193"/></g><g fill="#b01f1f" stroke="white" stroke-width="3"><circle cx="70" cy="92" r="7"/><circle cx="190" cy="38" r="7"/><circle cx="379" cy="94" r="7"/><circle cx="252" cy="193" r="7"/><circle cx="234" cy="116" r="12"/></g><g font-family="system-ui" font-size="12" fill="#593b42"><text x="28" y="74">Göteborg</text><text x="158" y="23">Falköping</text><text x="343" y="78">Höglandet</text><text x="222" y="219">Värnamo</text><text x="247" y="139" font-weight="700">Jönköping</text></g></svg>`;
+  return `<svg viewBox="0 0 460 230" role="img" aria-label="${t("schematic")}"><rect width="460" height="230" fill="#f2f6f9"/><g stroke="#d9e2ea" stroke-width="1" fill="none"><path d="M0 45h460M0 100h460M0 155h460M0 210h460M60 0v230M130 0v230M200 0v230M270 0v230M340 0v230M410 0v230"/></g><g stroke="#245f89" stroke-width="2" stroke-dasharray="5 5" fill="none"><path d="M234 116 70 92M234 116 190 38M234 116 379 94M234 116 252 193"/></g><g fill="#245f89" stroke="white" stroke-width="3"><circle cx="70" cy="92" r="7"/><circle cx="190" cy="38" r="7"/><circle cx="379" cy="94" r="7"/><circle cx="252" cy="193" r="7"/><circle cx="234" cy="116" r="12"/></g><g font-family="system-ui" font-size="12" fill="#526d82"><text x="28" y="74">Göteborg</text><text x="158" y="23">Falköping</text><text x="343" y="78">Höglandet</text><text x="222" y="219">Värnamo</text><text x="247" y="139" font-weight="700">Jönköping</text></g></svg>`;
 }
 
 function login() {
-  return `<div class="login"><section class="login-hero">${brand()}<h1>${t("heroTitle")}</h1><p>${t("heroSub")}</p><div class="login-visual">${mapSvg()}</div><div class="hero-footer">${icon("pin")}${t("heroFooter")}</div></section><main class="login-content"><div class="login-top"><span class="demo-pill">${t("demo")}</span>${langs()}</div><h2>${t("loginTitle")}</h2><p>${t("loginSub")}</p>${premisesGate()}<div id="access-error" class="access-feedback" role="alert">${loginFeedback ? t("outsideDenied") : ""}</div><div class="login-accounts">${state.people.map((p) => `<button class="account-option" data-action="login-as" data-id="${esc(p.id)}">${avatar(p)}<span><strong>${esc(p.name)}</strong><small>${esc(p.email)}</small></span><span class="account-role">${t(p.role)}</span></button>`).join("")}</div><div class="divider">${t("orSignIn")}</div><form id="login-form" class="login-form"><div class="form-grid"><div class="field"><label for="login-email">${t("email")}</label><input type="email" id="login-email" name="email" autocomplete="username" required placeholder="sofia@bonway.demo"></div><div class="field"><label for="login-password">${t("password")}</label><input type="password" id="login-password" name="password" autocomplete="current-password" required placeholder="Demo2026!"></div></div><div id="login-error" class="error" role="alert"></div><button class="primary" type="submit">${t("signIn")}</button><p class="muted tiny" style="margin:12px 0 0">${t("defaultPassword")} <strong>Demo2026!</strong></p></form><div class="demo-notice"><strong>${t("demoNoteTitle")}</strong><br>${t("demoNote")}</div></main></div>`;
+  return `<div class="login"><section class="login-hero">${brand()}<h1>${t("heroTitle")}</h1><p>${t("heroSub")}</p><div class="login-visual">${mapSvg()}</div><div class="hero-footer">${icon("pin")}${t("heroFooter")}</div></section><main class="login-content"><div class="login-top"><span class="demo-pill">${t("demo")}</span>${langs()}</div><h2>${t("loginTitle")}</h2><p>${t("loginSub")}</p>${premisesGate()}<div id="access-error" class="access-feedback" role="alert">${loginFeedback ? t("outsideDenied") : ""}</div><div class="login-accounts">${state.people.map((p) => `<button class="account-option" data-action="login-as" data-id="${esc(p.id)}">${avatar(p)}<span><strong>${esc(p.name)}</strong><small>${esc(p.email)}</small></span><span class="account-role">${t(p.role)}</span></button>`).join("")}</div><div class="divider">${t("orSignIn")}</div><form id="login-form" class="login-form"><div class="form-grid"><div class="field"><label for="login-email">${t("email")}</label><input type="email" id="login-email" name="email" autocomplete="username" required placeholder="sofia@station.demo"></div><div class="field"><label for="login-password">${t("password")}</label><input type="password" id="login-password" name="password" autocomplete="current-password" required placeholder="Demo2026!"></div></div><div id="login-error" class="error" role="alert"></div><button class="primary" type="submit">${t("signIn")}</button><p class="muted tiny" style="margin:12px 0 0">${t("defaultPassword")} <strong>Demo2026!</strong></p></form><div class="demo-notice"><strong>${t("demoNoteTitle")}</strong><br>${t("demoNote")}</div></main></div>`;
 }
 function navItem(id, ico, label, count = "") {
   return `<button data-action="navigate" data-id="${id}" class="${page === id || (id === "team" && page === "employee") ? "active" : ""}" ${page === id ? 'aria-current="page"' : ""}>${icon(ico)}${t(label)}${count !== "" ? `<span class="nav-count">${count}</span>` : ""}</button>`;
@@ -1139,7 +1168,7 @@ function dashboardCharts() {
   const statuses = ["open", "progress", "done"],
     counts = regionCounts(state.regions),
     total = state.regions.length;
-  const colors = { open: "#a4a5b4", progress: "#b01f1f", done: "#38795e" };
+  const colors = { open: "#a4a5b4", progress: "#245f89", done: "#38795e" };
   let offset = 0;
   const arcs = statuses
     .map((status) => {
@@ -1526,7 +1555,7 @@ function settingsPage() {
 }
 function render() {
   document.documentElement.lang = lang;
-  document.title = `Bonway · ${t("operations")}`;
+  document.title = `Station · ${t("operations")}`;
   document.getElementById("app").innerHTML = user()
     ? shell()
     : `${storageFailure ? `<div class="storage-warning">${t("storageError")}</div>` : ""}${login()}`;

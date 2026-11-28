@@ -1,4 +1,4 @@
-# Bonway · Jönköping regional shipping demo
+# Station · Jönköping regional shipping demo
 
 A small, responsive concept app for a shipping subdepartment in Jönköping. Managers assign shipping regions; employees sign in at the station, start scanning their assigned regions and mark them done.
 
@@ -12,7 +12,7 @@ All files live in `demo-app/`. The app uses vanilla JavaScript, HTML, CSS and br
 4. Höglandet — HGL
 5. Värnamo — VMO
 
-These are the five department areas supplied for this pitch, rather than a claim about Bonway’s national organisational regions. There is no generic task creation, delivery-route, deadline or priority workflow.
+These are the five department areas supplied for this demo. There is no generic task creation, delivery-route, deadline or priority workflow.
 
 ## Run locally
 
@@ -26,12 +26,12 @@ Open <http://127.0.0.1:4173/>. The folder can also be served through Herd at `/d
 
 ## Fictional demo accounts
 
-| Person         | Role             | Email             | Password  |
-| -------------- | ---------------- | ----------------- | --------- |
-| Sofia Lindberg | Manager          | sofia@bonway.demo | Demo2026! |
-| Erik Andersson | Station operator | erik@bonway.demo  | Demo2026! |
-| Lina Karlsson  | Station operator | lina@bonway.demo  | Demo2026! |
-| Amir Nilsson   | Station operator | amir@bonway.demo  | Demo2026! |
+| Person         | Role             | Email              | Password  |
+| -------------- | ---------------- | ------------------ | --------- |
+| Sofia Lindberg | Manager          | sofia@station.demo | Demo2026! |
+| Erik Andersson | Station operator | erik@station.demo  | Demo2026! |
+| Lina Karlsson  | Station operator | lina@station.demo  | Demo2026! |
+| Amir Nilsson   | Station operator | amir@station.demo  | Demo2026! |
 
 Click an account card or enter its credentials. New employees can be added with a name, email and demo password; phone is optional.
 
@@ -72,7 +72,7 @@ Click an account card or enter its credentials. New employees can be added with 
 
 The current demo starts with five regions, four employee assignments, one manager and three fictional station operators. Sample attendance includes 21 shifts and 84 region scanning events from the previous seven working days. Historical region activity is separate from current region progress and clearly labelled **Sample**.
 
-This Bonway concept uses its own browser-storage keys. Previous generic logistics-demo data is not mixed into the pitch or relabelled as Bonway activity.
+The station demo uses neutral browser-storage keys. Existing region assignments, attendance and history migrate from the previous presentation on the same browser origin. Fictional account email addresses use `@station.demo`.
 
 Data is shared between tabs at the same origin in this browser. Sign-in sessions are per tab, so a manager and employee can be demonstrated side by side. The last saved state wins for nearly simultaneous edits. There is no cross-device synchronisation.
 
@@ -80,11 +80,11 @@ Region assignments and statuses persist between sign-ins. Starting a new login d
 
 Reloading retains the original attendance session without creating another sign-in. Sign out or Switch account records departure. Closing a tab does not invent a sign-out time; that record remains explicitly marked as unrecorded/open. All times use Stockholm time.
 
-Accounts and passwords are readable demo data in localStorage. Authentication and the premises gate are simulated. No GPS, actual scanner, barcode service, Bonway system, payroll integration or server is connected. Use fictional data only. Session duration includes breaks and is not a payroll record.
+Accounts and passwords are readable demo data in localStorage. Authentication and the premises gate are simulated. No GPS, actual scanner, barcode service, company system, payroll integration or server is connected. Use fictional data only. Session duration includes breaks and is not a payroll record.
 
-## Branding and assets
+## Presentation
 
-The public [Bonway website](https://bonway.se/) is the branding reference. The unmodified public [Bonway logo](https://www.bonway.se/wp-content/uploads/2023/05/bonway.png) is bundled in `assets/bonway-logo.png` for the pitch. The app identifies itself as a department concept demo; employees and operational activity are fictional. The region diagram is schematic and not a geographic route planner.
+The app uses a generic Station wordmark, an inline box symbol and a neutral blue/slate palette. It has no company logo or external brand assets. Employees and operational activity are fictional. The region diagram is schematic and not a geographic route planner.
 
 Google Fonts are optional, with system-font fallbacks. There are no external JavaScript dependencies.
 
@@ -96,6 +96,6 @@ node --test tests/app.test.mjs
 node build.mjs
 ```
 
-The build copies the application and bundled logo into `dist/` for private Sites hosting. `.openai/hosting.json` retains the existing private Site ID. Source files also run directly without a build.
+The build creates a fresh `dist/` containing only the application files for private Sites hosting. `.openai/hosting.json` retains the existing private Site ID. Source files also run directly without a build.
 
 Automated checks cover the five-region catalogue, assignment permissions, shared-region progress, start/finish timestamps, region-specific screens in both languages, chart drill-through, premises login, attendance persistence and historical scanning activity.
