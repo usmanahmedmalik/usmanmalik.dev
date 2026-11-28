@@ -28,7 +28,31 @@ function boot(shared = new Map(), session = new Map()) {
     setItem: (k, v) => map.set(k, v),
     removeItem: (k) => map.delete(k),
   });
+  class DemoForm {
+    constructor(id, fields = {}, dataset = {}) {
+      this.id = id;
+      this.fields = fields;
+      this.dataset = dataset;
+    }
+    reportValidity() {
+      return true;
+    }
+  }
+  class DemoFormData {
+    constructor(form) {
+      this.fields = form.fields;
+    }
+    get(key) {
+      return this.fields[key] ?? null;
+    }
+    getAll(key) {
+      const value = this.fields[key];
+      return value === undefined ? [] : Array.isArray(value) ? value : [value];
+    }
+  }
   const context = vm.createContext({
+    HTMLFormElement: DemoForm,
+    FormData: DemoFormData,
     localStorage: adapter(shared),
     sessionStorage: adapter(session),
     document: {
@@ -214,7 +238,7 @@ test("old single-assignee browser records migrate without losing task progress o
     `const legacy=seed();legacy.version=1;for(const x of legacy.tasks){x.assignee=x.assignments[0]?.employeeId??'';delete x.assignments;}localStorage.setItem(KEY,JSON.stringify(legacy));`,
   );
   const migrated = boot(app.shared);
-  assert.equal(migrated.run("state.version"), 2);
+  assert.equal(migrated.run("state.version"), 3);
   assert.equal(
     migrated.run('assignmentFor(getTask("task-1"),"emp-1").status'),
     "progress",
@@ -283,4 +307,175 @@ test("charts render empty and single-status data without invalid percentages", (
   assert.equal(app.run("taskCounts(state.tasks).done"), 12);
   assert.doesNotMatch(app.element("app").innerHTML, /NaN|Infinity/);
   assert.match(app.element("app").innerHTML, /stroke-dasharray="100 100"/);
+});
+
+test("outside premises blocks employee quick access and records the attempt without a session", () => {
+  const app = boot();
+  const count = app.run("state.attendance.length");
+  assert.equal(app.run('premisesMode="outside"; loginAs("emp-1")'), false);
+  assert.equal(app.run("user()"), undefined);
+  assert.equal(app.run("state.attendance.length"), count);
+  assert.equal(app.run("state.accessAttempts.filter(x=>!x.sample).length"), 1);
+  assert.equal(app.run("state.accessAttempts[0].employeeId"), "emp-1");
+  assert.match(app.element("app").innerHTML, /Sign-in blocked/);
+  assert.equal(app.run('loginAs("manager")'), true);
+  assert.equal(app.run("user().role"), "manager");
+  assert.equal(app.run("state.attendance.length"), count);
+});
+
+test("email sign-in uses the same premises rule and records a verified simulation session", async () => {
+  const app = boot();
+  await app.run(
+    'premisesMode="outside"; submit({target:new HTMLFormElement("login-form",{email:"erik@vattern.demo",password:"Demo2026!"}),preventDefault(){}})',
+  );
+  assert.equal(app.run("user()"), undefined);
+  assert.equal(app.run("state.accessAttempts.filter(x=>!x.sample).length"), 1);
+  await app.run(
+    'premisesMode="inside"; submit({target:new HTMLFormElement("login-form",{email:"erik@vattern.demo",password:"Demo2026!"}),preventDefault(){}})',
+  );
+  assert.equal(app.run("user().id"), "emp-1");
+  assert.equal(app.run("currentAttendance().premises"), "inside");
+  assert.equal(app.run("currentAttendance().logoutAt"), null);
+  assert.equal(app.run("currentAttendance().sample"), false);
+  assert.match(
+    app.element("app").innerHTML,
+    /Premises check passed at sign-in/,
+  );
+});
+
+test("reload preserves the original sign-in and explicit sign-out closes that record once", () => {
+  const app = boot();
+  app.run('loginAs("emp-1")');
+  const id = app.run("currentAttendance().id"),
+    at = app.run("currentAttendance().loginAt");
+  const reload = boot(app.shared, app.session);
+  assert.equal(reload.run("currentAttendance().id"), id);
+  assert.equal(reload.run("currentAttendance().loginAt"), at);
+  assert.equal(reload.run("state.attendance.filter(x=>!x.sample).length"), 1);
+  reload.run("logoutSession()");
+  assert.equal(reload.run("user()"), undefined);
+  assert.equal(
+    reload.run("state.attendance.filter(x=>!x.sample&&!x.logoutAt).length"),
+    0,
+  );
+  assert.equal(
+    reload.run("state.attendance.find(x=>!x.sample).endReason"),
+    "manual",
+  );
+  assert.ok(
+    Date.parse(reload.run("state.attendance.find(x=>!x.sample).logoutAt")) >=
+      Date.parse(at),
+  );
+  const out = reload.run("state.attendance.find(x=>!x.sample).logoutAt");
+  reload.run("logoutSession()");
+  assert.equal(reload.run("state.attendance.find(x=>!x.sample).logoutAt"), out);
+});
+
+test("account switching closes the employee session and leaves another tab’s session independent", () => {
+  const shared = new Map(),
+    first = boot(shared),
+    second = boot(shared);
+  first.run('loginAs("emp-1")');
+  const secondFresh = boot(shared, second.session);
+  secondFresh.run('loginAs("emp-2")');
+  const refreshedFirst = boot(shared, first.session);
+  refreshedFirst.run('logoutSession("switch")');
+  assert.equal(
+    refreshedFirst.run(
+      'state.attendance.find(x=>!x.sample&&x.employeeId==="emp-1").endReason',
+    ),
+    "switch",
+  );
+  assert.equal(
+    refreshedFirst.run(
+      'state.attendance.find(x=>!x.sample&&x.employeeId==="emp-2").logoutAt',
+    ),
+    null,
+  );
+});
+
+test("historical sessions and task events are labelled samples and do not change current task totals", () => {
+  const app = boot();
+  assert.equal(app.run("state.attendance.length"), 21);
+  assert.equal(app.run("state.employeeEvents.length"), 84);
+  assert.equal(
+    app.run(
+      "state.attendance.every(x=>x.sample&&x.logoutAt&&x.logoutAt>x.loginAt)",
+    ),
+    true,
+  );
+  assert.equal(
+    app.run(
+      "state.employeeEvents.every(x=>x.sample&&state.attendance.some(a=>a.id===x.sessionId&&x.at>=a.loginAt&&x.at<=a.logoutAt))",
+    ),
+    true,
+  );
+  assert.equal(app.run("state.tasks.length"), 12);
+  app.run('loginAs("manager"); historyFilters.range="all"');
+  assert.equal(app.run('historyData("emp-2").sessions.length'), 7);
+  assert.equal(
+    app.run(
+      'historyData("emp-2").events.filter(x=>x.kind==="activityDone").length',
+    ),
+    14,
+  );
+  app.run("sessionDetail(state.attendance[0].id)");
+  assert.match(
+    app.element("modal").innerHTML,
+    /Task activity during this session/,
+  );
+  assert.match(app.element("modal").innerHTML, /Sample/);
+});
+
+test("real demo task activity is retained in history after the current task is deleted", () => {
+  const app = boot();
+  app.run(
+    'loginAs("emp-1"); changeStatus("task-4","progress"); changeStatus("task-4","done")',
+  );
+  assert.equal(app.run("state.employeeEvents.filter(x=>!x.sample).length"), 2);
+  assert.equal(
+    app.run("state.employeeEvents[0].sessionId===currentAttendance().id"),
+    true,
+  );
+  assert.equal(app.run("state.employeeEvents[0].employeeId"), "emp-1");
+  app.run(
+    'state.tasks=state.tasks.filter(x=>x.id!=="task-4"); logoutSession(); loginAs("manager"); historyFilters.range="all"; historyType="activity"; page="history"; render()',
+  );
+  assert.match(app.element("app").innerHTML, /Morning delivery to Vaggeryd/);
+  assert.match(app.element("app").innerHTML, /Demo event/);
+});
+
+test("attendance screens are accessible to managers and employee profile history is scoped correctly", () => {
+  const app = boot();
+  app.run('loginAs("emp-1"); navigate("history")');
+  assert.equal(app.run("page"), "overview");
+  assert.doesNotMatch(app.element("app").innerHTML, /data-id="history"/);
+  app.run('loginAs("manager"); navigate("history")');
+  assert.match(app.element("app").innerHTML, /Recorded sessions/);
+  assert.match(app.element("app").innerHTML, /Blocked sign-ins/);
+  app.run(
+    'employeeId="emp-2";employeeManagerTab="history";historyFilters.range="all";page="employee";render()',
+  );
+  assert.match(app.element("app").innerHTML, /Assign task/);
+  assert.equal(
+    app.run(
+      'historyData(employeeId).sessions.every(x=>x.employeeId==="emp-2")',
+    ),
+    true,
+  );
+});
+
+test("v2 data migrates once while preserving current edits and requiring a fresh employee check", () => {
+  const app = boot();
+  app.run(
+    'state.version=2;getTask("task-1").title="Retained edit";delete state.attendance;delete state.employeeEvents;delete state.accessAttempts;localStorage.setItem(KEY,JSON.stringify(state))',
+  );
+  const oldSession = new Map([["vattern-session", "emp-1"]]);
+  const upgraded = boot(app.shared, oldSession);
+  assert.equal(upgraded.run("state.version"), 3);
+  assert.equal(upgraded.run('getTask("task-1").title'), "Retained edit");
+  assert.equal(upgraded.run("user()"), undefined);
+  const again = boot(app.shared, oldSession);
+  assert.equal(again.run("state.attendance.length"), 21);
+  assert.equal(again.run("state.employeeEvents.length"), 84);
 });

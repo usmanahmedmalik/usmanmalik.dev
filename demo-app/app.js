@@ -1,7 +1,9 @@
 "use strict";
 const KEY = "vattern-logistics-demo-v1",
   LANG_KEY = "vattern-language",
-  SESSION_KEY = "vattern-session";
+  SESSION_KEY = "vattern-session",
+  ATTENDANCE_SESSION_KEY = "vattern-attendance-session",
+  LOCATION_KEY = "vattern-demo-location";
 const dictionary = {
   teamMembersLabel: ["employees assigned", "medarbetare tilldelade"],
   assignTask: ["Assign task", "Tilldela uppgift"],
@@ -69,6 +71,114 @@ const dictionary = {
   ],
   clearFilters: ["Clear filters", "Rensa filter"],
   backOverview: ["Back to overview", "Tillbaka till översikten"],
+  premisesCheck: ["Premises check", "Områdeskontroll"],
+  simulated: ["SIMULATED", "SIMULERAT"],
+  insidePremises: ["Inside premises", "Inom området"],
+  outsidePremises: ["Outside premises", "Utanför området"],
+  gateInside: ["At the Torsvik terminal", "Vid Torsviks terminal"],
+  gateOutside: ["Away from the company premises", "Utanför företagets område"],
+  gateHelp: [
+    "Employees can sign in only when “Inside premises” is selected. Managers can sign in from anywhere.",
+    "Medarbetare kan bara logga in när ”Inom området” är valt. Arbetsledare kan logga in var som helst.",
+  ],
+  gateSimulation: [
+    "Demo switch only. No GPS or real location is used.",
+    "Endast en demoväxel. Ingen GPS eller verklig plats används.",
+  ],
+  outsideDenied: [
+    "Sign-in blocked: you are outside the company premises. Select “Inside premises” and try again.",
+    "Inloggningen blockerades: du är utanför företagets område. Välj ”Inom området” och försök igen.",
+  ],
+  attendanceHistory: ["Attendance & history", "Närvaro och historik"],
+  attendanceSub: [
+    "Sign-ins, sign-outs and the work behind every shift.",
+    "Inloggningar, utloggningar och arbetet under varje pass.",
+  ],
+  attendance: ["Attendance", "Närvaro"],
+  employeeActivity: ["Task activity", "Uppgiftsaktivitet"],
+  blockedAttempts: ["Blocked sign-ins", "Blockerade inloggningar"],
+  history: ["History", "Historik"],
+  currentTasks: ["Current tasks", "Aktuella uppgifter"],
+  signInTime: ["Sign-in", "Inloggning"],
+  signOutTime: ["Sign-out", "Utloggning"],
+  sessionDuration: ["Session duration", "Sessionens längd"],
+  openSession: ["No sign-out recorded", "Utloggning saknas"],
+  sessionClosed: ["Signed out", "Utloggad"],
+  sessionOpen: ["Open session", "Öppen session"],
+  openSessions: ["Open sessions", "Öppna sessioner"],
+  signedInAt: ["Signed in at", "Inloggad"],
+  premisesPassed: [
+    "Premises check passed at sign-in",
+    "Områdeskontrollen godkändes vid inloggning",
+  ],
+  signOutHelp: [
+    "Use Sign out to record your departure. Closing the tab does not record a sign-out.",
+    "Använd Logga ut för att registrera din utloggning. Att stänga fliken registrerar ingen utloggning.",
+  ],
+  attendanceNote: [
+    "Premises checks are simulated. Session duration includes breaks and is not a payroll record. A missing sign-out remains open until explicitly signed out.",
+    "Områdeskontrollerna är simulerade. Sessionens längd inkluderar raster och är inget löneunderlag. En session förblir öppen tills användaren uttryckligen loggar ut.",
+  ],
+  sampleRecord: ["Sample", "Exempel"],
+  liveDemoRecord: ["Demo event", "Demohändelse"],
+  recordSource: ["Record", "Post"],
+  last7: ["Last 7 days", "Senaste 7 dagarna"],
+  last30: ["Last 30 days", "Senaste 30 dagarna"],
+  allHistory: ["All history", "All historik"],
+  dateRange: ["Date range", "Datumintervall"],
+  recordedSessions: ["Recorded sessions", "Registrerade sessioner"],
+  closedSessionTime: ["Closed-session time", "Tid i avslutade sessioner"],
+  completedHistory: [
+    "Recorded task completions",
+    "Registrerade slutförda uppgifter",
+  ],
+  taskEvent: ["Activity", "Aktivitet"],
+  eventTime: ["Time", "Tid"],
+  performedBy: ["Recorded by", "Registrerat av"],
+  sessionDetails: ["Session details", "Sessionsdetaljer"],
+  sessionTasks: [
+    "Task activity during this session",
+    "Uppgiftsaktivitet under sessionen",
+  ],
+  sessionTasksHelp: [
+    "Recorded task events within this sign-in period. Historical examples are separate from today’s task list.",
+    "Registrerade uppgiftshändelser under denna inloggning. Historiska exempel är separata från dagens uppgiftslista.",
+  ],
+  noHistory: ["No records in this period", "Inga poster under perioden"],
+  noHistoryHelp: [
+    "Choose a wider date range or try an employee sign-in.",
+    "Välj ett längre datumintervall eller prova en medarbetarinloggning.",
+  ],
+  noSessionTasks: [
+    "No task activity was recorded during this session.",
+    "Ingen uppgiftsaktivitet registrerades under sessionen.",
+  ],
+  showMore: ["Show more", "Visa fler"],
+  blockedReason: ["Reason", "Orsak"],
+  outsideReason: ["Outside company premises", "Utanför företagets område"],
+  manualSignOut: ["Signed out by employee", "Utloggad av medarbetaren"],
+  accountSwitch: ["Switched accounts", "Bytte konto"],
+  endReason: ["Session ended", "Sessionen avslutades"],
+  stillOpen: [
+    "Sign-out not yet recorded",
+    "Utloggning har ännu inte registrerats",
+  ],
+  secondsShort: ["s", "s"],
+  hoursShort: ["h", "tim"],
+  minutesShort: ["m", "min"],
+  viewHistory: ["View history", "Visa historik"],
+  attendanceToday: ["sign-ins today", "inloggningar idag"],
+  historySeedHelp: [
+    "Includes sample shifts and task events from the previous seven working days. New demo actions are recorded as you explore.",
+    "Inkluderar exempelpass och uppgiftshändelser från de sju senaste arbetsdagarna. Nya demohändelser registreras när du utforskar appen.",
+  ],
+  viewRecord: ["View session", "Visa session"],
+  sessionLogoutSaved: [
+    "Signed out. Your sign-out time has been recorded.",
+    "Utloggad. Din utloggningstid har registrerats.",
+  ],
+  ongoing: ["Ongoing", "Pågående"],
+  historyDateLabel: ["Date", "Datum"],
   brand: ["LOGISTICS", "LOGISTIK"],
   operations: ["Operations", "Drift"],
   overview: ["Overview", "Översikt"],
@@ -731,11 +841,92 @@ function seed() {
       at: new Date(now - 65 * 60000).toISOString(),
     },
   ];
-  return { version: 2, people, tasks, activity };
+  return {
+    version: 3,
+    people,
+    tasks,
+    activity,
+    ...makeDemoHistory(people, tasks),
+  };
+}
+function stockholmTimestamp(date, time) {
+  const offset =
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/Stockholm",
+      timeZoneName: "longOffset",
+    })
+      .formatToParts(new Date(date + "T12:00:00Z"))
+      .find((p) => p.type === "timeZoneName")
+      .value.replace("GMT", "") || "+00:00";
+  return new Date(`${date}T${time}:00${offset}`).toISOString();
+}
+function makeDemoHistory(people, tasks) {
+  const attendance = [],
+    accessAttempts = [],
+    employeeEvents = [],
+    staff = people.filter((p) => p.role === "employee");
+  const workdays = [];
+  for (let offset = 1; workdays.length < 7; offset++) {
+    const date = day(-offset),
+      weekday = new Date(date + "T12:00:00Z").getUTCDay();
+    if (weekday !== 0 && weekday !== 6) workdays.push(date);
+  }
+  workdays.forEach((date, d) =>
+    staff.forEach((p, i) => {
+      const recordId = `sample-session-${date}-${p.id}`;
+      const loginAt = stockholmTimestamp(
+          date,
+          ["07:02", "06:55", "07:14"][i % 3],
+        ),
+        logoutAt = stockholmTimestamp(date, ["15:48", "15:35", "16:08"][i % 3]);
+      attendance.push({
+        id: recordId,
+        employeeId: p.id,
+        loginAt,
+        logoutAt,
+        premises: "inside",
+        sample: true,
+        endReason: "manual",
+      });
+      const related = tasks.filter((x) =>
+        x.assignments?.some((a) => a.employeeId === p.id),
+      );
+      [0, 1].forEach((n) => {
+        const task = related[(d + n) % Math.max(1, related.length)];
+        if (!task) return;
+        const ref = `H-${date.replaceAll("-", "")}-${i + 1}${n + 1}`;
+        for (const [kind, time] of [
+          ["activityProgress", n ? "12:30" : "08:05"],
+          ["activityDone", n ? "14:40" : "10:20"],
+        ])
+          employeeEvents.push({
+            id: `sample-event-${date}-${p.id}-${n}-${kind}`,
+            employeeId: p.id,
+            actorId: p.id,
+            kind,
+            taskId: "",
+            taskTitle: task.title,
+            taskRef: ref,
+            at: stockholmTimestamp(date, time),
+            sample: true,
+            sessionId: recordId,
+          });
+      });
+    }),
+  );
+  if (staff.length)
+    accessAttempts.push({
+      id: "sample-access-blocked",
+      employeeId: staff[staff.length - 1].id,
+      at: stockholmTimestamp(workdays[0], "06:42"),
+      reason: "outside",
+      sample: true,
+    });
+  return { attendance, accessAttempts, employeeEvents };
 }
 function validState(s) {
   return (
-    s?.version === 2 &&
+    s?.version === 3 &&
     Array.isArray(s.people) &&
     s.people.some((p) => p.id === "manager" && p.role === "manager") &&
     s.people.every(
@@ -764,7 +955,28 @@ function validState(s) {
         typeof x.dueDate === "string" &&
         Array.isArray(x.notes),
     ) &&
-    Array.isArray(s.activity)
+    Array.isArray(s.activity) &&
+    Array.isArray(s.attendance) &&
+    s.attendance.every(
+      (x) =>
+        typeof x.id === "string" &&
+        typeof x.employeeId === "string" &&
+        Number.isFinite(Date.parse(x.loginAt)) &&
+        (x.logoutAt === null ||
+          (Number.isFinite(Date.parse(x.logoutAt)) && x.logoutAt >= x.loginAt)),
+    ) &&
+    Array.isArray(s.accessAttempts) &&
+    s.accessAttempts.every(
+      (x) =>
+        typeof x.employeeId === "string" && Number.isFinite(Date.parse(x.at)),
+    ) &&
+    Array.isArray(s.employeeEvents) &&
+    s.employeeEvents.every(
+      (x) =>
+        typeof x.employeeId === "string" &&
+        Number.isFinite(Date.parse(x.at)) &&
+        typeof x.kind === "string",
+    )
   );
 }
 function loadState() {
@@ -792,6 +1004,14 @@ function migrateState(data) {
       delete x.assignee;
     }
     data.version = 2;
+  }
+  if (
+    data?.version === 2 &&
+    Array.isArray(data.people) &&
+    Array.isArray(data.tasks)
+  ) {
+    Object.assign(data, makeDemoHistory(data.people, data.tasks));
+    data.version = 3;
   }
   return data;
 }
@@ -843,6 +1063,27 @@ function setSession(value) {
     else sessionStorage.setItem(SESSION_KEY, value);
   } catch {}
 }
+function readTabValue(key) {
+  try {
+    return sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+function setTabValue(key, value) {
+  try {
+    if (value === null) sessionStorage.removeItem(key);
+    else sessionStorage.setItem(key, value);
+  } catch {}
+}
+let premisesMode =
+    readTabValue(LOCATION_KEY) === "outside" ? "outside" : "inside",
+  loginFeedback = "",
+  sessionAttendanceId = readTabValue(ATTENDANCE_SESSION_KEY),
+  historyFilters = { employee: "", range: "7" },
+  historyType = "attendance",
+  historyLimit = 20,
+  employeeManagerTab = "tasks";
 let state = loadState(),
   session = readSession(),
   page = "overview",
@@ -858,13 +1099,13 @@ const getTask = (id) => state.tasks.find((x) => x.id === id);
 const uid = () =>
   globalThis.crypto?.randomUUID?.() ??
   "id-" + Date.now() + "-" + Math.random().toString(36).slice(2);
-function save() {
+function save(silent = false) {
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
     return true;
   } catch {
     storageFailure = true;
-    toast(t("storageError"));
+    if (!silent) toast(t("storageError"));
     return false;
   }
 }
@@ -876,7 +1117,7 @@ function setStorage(k, v) {
     storageFailure = true;
   }
 }
-save();
+save(true);
 const paths = {
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   tasks:
@@ -994,12 +1235,50 @@ function addActivity(kind, taskId = "", extra = {}) {
     ...extra,
   });
   state.activity = state.activity.slice(0, 250);
+  const employeeId =
+    extra.targetId || (user()?.role === "employee" ? session : "");
+  const x = getTask(taskId);
+  if (
+    x &&
+    employees().some((p) => p.id === employeeId) &&
+    [
+      "activityAssigned",
+      "activityUnassigned",
+      "activityClaimed",
+      "activityProgress",
+      "activityDone",
+      "activityOpen",
+      "activityNote",
+    ].includes(kind)
+  ) {
+    const open = state.attendance.find(
+      (a) =>
+        a.id === sessionAttendanceId &&
+        a.employeeId === employeeId &&
+        !a.logoutAt,
+    );
+    state.employeeEvents.unshift({
+      id: uid(),
+      employeeId,
+      actorId: session,
+      kind,
+      taskId,
+      taskTitle: structuredCloneText(x.title),
+      taskRef: x.ref,
+      at: state.activity[0].at,
+      sample: false,
+      sessionId: open?.id ?? null,
+    });
+  }
+}
+function structuredCloneText(value) {
+  return typeof value === "object" && value !== null ? { ...value } : value;
 }
 function mapSvg() {
   return `<svg viewBox="0 0 390 190" role="img" aria-label="${t("schematic")}"><rect width="390" height="190" fill="#eff3ef"/><path d="M225-10c-13 31-5 59 8 86s5 51-6 71-9 37-6 53h140V-10Z" fill="#d8e9eb"/><path d="M222-10c-13 31-5 59 8 86s5 51-6 71-9 37-6 53" fill="none" stroke="#c1dcdf" stroke-width="2"/><g fill="none" stroke="#fff" stroke-width="5"><path d="M12 46 180 54 208 88 182 160 62 183M85-5l32 75-2 70 50 53M-5 119l97-15 118 18M170-5l-12 61 39 37 17 62 60 29"/></g><g fill="none" stroke="#d4dcd5" stroke-width="1"><path d="M12 46 180 54 208 88 182 160 62 183M85-5l32 75-2 70 50 53M-5 119l97-15 118 18M170-5l-12 61 39 37 17 62 60 29"/></g><path d="M185 155 193 120 208 88 196 64 213 39" stroke="#5c8f77" stroke-width="3" fill="none" stroke-dasharray="5 4"/><circle cx="185" cy="155" r="10" fill="#326a58" stroke="white" stroke-width="3"/><circle cx="208" cy="88" r="6" fill="#326a58" stroke="white" stroke-width="2"/><circle cx="213" cy="39" r="6" fill="#326a58" stroke="white" stroke-width="2"/><g font-family="system-ui" font-size="10" fill="#6a7e80"><text x="231" y="93">JÖNKÖPING</text><text x="230" y="37">Huskvarna</text><text x="197" y="159">Torsvik</text><text x="277" y="56" fill="#8fb2b8" font-style="italic">Vättern</text><text x="69" y="70">Bankeryd</text><text x="126" y="183" font-size="9">E4</text></g></svg>`;
 }
 function login() {
-  return `<div class="login"><section class="login-hero">${brand()}<h1>${t("heroTitle")}</h1><p>${t("heroSub")}</p><div class="login-visual">${mapSvg()}</div><div class="hero-footer">${icon("pin")}${t("heroFooter")}</div></section><main class="login-content"><div class="login-top"><span class="demo-pill">${t("demo")}</span>${langs()}</div><h2>${t("loginTitle")}</h2><p>${t("loginSub")}</p><div class="login-accounts">${state.people.map((p) => `<button class="account-option" data-action="login-as" data-id="${esc(p.id)}">${avatar(p)}<span><strong>${esc(p.name)}</strong><small>${esc(p.email)}</small></span><span class="account-role">${t(p.role)}</span></button>`).join("")}</div><div class="divider">${t("orSignIn")}</div><form id="login-form" class="login-form"><div class="form-grid"><div class="field"><label for="login-email">${t("email")}</label><input type="email" id="login-email" name="email" autocomplete="username" required placeholder="sofia@vattern.demo"></div><div class="field"><label for="login-password">${t("password")}</label><input type="password" id="login-password" name="password" autocomplete="current-password" required placeholder="Demo2026!"></div></div><div id="login-error" class="error" role="alert"></div><button class="primary" type="submit">${t("signIn")}</button><p class="muted tiny" style="margin:12px 0 0">${t("defaultPassword")} <strong>Demo2026!</strong></p></form><div class="demo-notice"><strong>${t("demoNoteTitle")}</strong><br>${t("demoNote")}</div></main></div>`;
+  return `<div class="login"><section class="login-hero">${brand()}<h1>${t("heroTitle")}</h1><p>${t("heroSub")}</p><div class="login-visual">${mapSvg()}</div><div class="hero-footer">${icon("pin")}${t("heroFooter")}</div></section><main class="login-content"><div class="login-top"><span class="demo-pill">${t("demo")}</span>${langs()}</div><h2>${t("loginTitle")}</h2><p>${t("loginSub")}</p>${premisesGate()}<div id="access-error" class="access-feedback" role="alert">${loginFeedback ? t("outsideDenied") : ""}</div><div class="login-accounts">${state.people.map((p) => `<button class="account-option" data-action="login-as" data-id="${esc(p.id)}">${avatar(p)}<span><strong>${esc(p.name)}</strong><small>${esc(p.email)}</small></span><span class="account-role">${t(p.role)}</span></button>`).join("")}</div><div class="divider">${t("orSignIn")}</div><form id="login-form" class="login-form"><div class="form-grid"><div class="field"><label for="login-email">${t("email")}</label><input type="email" id="login-email" name="email" autocomplete="username" required placeholder="sofia@vattern.demo"></div><div class="field"><label for="login-password">${t("password")}</label><input type="password" id="login-password" name="password" autocomplete="current-password" required placeholder="Demo2026!"></div></div><div id="login-error" class="error" role="alert"></div><button class="primary" type="submit">${t("signIn")}</button><p class="muted tiny" style="margin:12px 0 0">${t("defaultPassword")} <strong>Demo2026!</strong></p></form><div class="demo-notice"><strong>${t("demoNoteTitle")}</strong><br>${t("demoNote")}</div></main></div>`;
 }
 function navItem(id, ico, label, count = "") {
   return `<button data-action="navigate" data-id="${id}" class="${page === id || (id === "team" && page === "employee") ? "active" : ""}" ${page === id ? 'aria-current="page"' : ""}>${icon(ico)}${t(label)}${count !== "" ? `<span class="nav-count">${count}</span>` : ""}</button>`;
@@ -1019,7 +1298,7 @@ function shell() {
             ? "tasks"
             : "employeeTasks"
           : page;
-  return `<div class="shell"><aside class="sidebar ${mobileOpen ? "mobile-open" : ""}">${button("close", "toggle-menu", "close", "ghost close-mobile")}${brand()}<p class="nav-label">${t("workspace")}</p><nav class="nav">${navItem("overview", "grid", manager ? "overview" : "myDay")}${navItem("tasks", "tasks", manager ? "tasks" : "employeeTasks", manager ? state.tasks.filter((x) => x.status !== "done").length : tasksFor(session).filter((x) => x.status !== "done").length)}${manager ? navItem("team", "team", "team") : ""}${navItem("settings", "settings", "settings")}</nav><div class="side-bottom"><div class="hub-card"><div class="eyebrow">${t("hubSub")}</div><strong>${t("hub")}</strong><div class="small">${t("localTime")}</div></div><div class="side-profile">${avatar(u)}<div><strong>${esc(u.name)}</strong><small>${t(u.role)}</small></div><button class="ghost icon-button" data-action="logout" title="${t("signOut")}" aria-label="${t("signOut")}">${icon("logout")}</button></div></div></aside><div class="main"><header class="topbar"><button class="ghost icon-button mobile-menu" data-action="toggle-menu" aria-label="${t("menu")}" aria-expanded="${mobileOpen}">${icon("menu")}</button><div class="breadcrumb"><span>${t("operations")}</span><span>${icon("chevron")}</span><strong>${t(current)}</strong></div><div class="top-actions"><span class="demo-pill">${t("demo")}</span>${langs()}${button("switchAccount", "logout", "switch", "ghost")}</div></header>${storageFailure ? `<div class="storage-warning" role="alert">${t("storageError")}</div>` : ""}<main class="content">${page === "overview" ? (manager ? managerDashboard() : employeeDashboard()) : page === "tasks" ? (manager ? managerTasks() : employeeDashboard()) : page === "team" ? teamPage() : page === "employee" ? employeePage() : settingsPage()}<footer class="footer"><span>${t("footer")}</span><span>${icon("shield")}${t(storageFailure ? "sessionOnly" : "localSaved")}</span></footer></main></div></div>`;
+  return `<div class="shell"><aside class="sidebar ${mobileOpen ? "mobile-open" : ""}">${button("close", "toggle-menu", "close", "ghost close-mobile")}${brand()}<p class="nav-label">${t("workspace")}</p><nav class="nav">${navItem("overview", "grid", manager ? "overview" : "myDay")}${navItem("tasks", "tasks", manager ? "tasks" : "employeeTasks", manager ? state.tasks.filter((x) => x.status !== "done").length : tasksFor(session).filter((x) => x.status !== "done").length)}${manager ? navItem("team", "team", "team") + navItem("history", "clock", "attendanceHistory") : ""}${navItem("settings", "settings", "settings")}</nav><div class="side-bottom"><div class="hub-card"><div class="eyebrow">${t("hubSub")}</div><strong>${t("hub")}</strong><div class="small">${t("localTime")}</div></div><div class="side-profile">${avatar(u)}<div><strong>${esc(u.name)}</strong><small>${t(u.role)}</small></div><button class="ghost icon-button" data-action="logout" title="${t("signOut")}" aria-label="${t("signOut")}">${icon("logout")}</button></div></div></aside><div class="main"><header class="topbar"><button class="ghost icon-button mobile-menu" data-action="toggle-menu" aria-label="${t("menu")}" aria-expanded="${mobileOpen}">${icon("menu")}</button><div class="breadcrumb"><span>${t("operations")}</span><span>${icon("chevron")}</span><strong>${t(current)}</strong></div><div class="top-actions"><span class="demo-pill">${t("demo")}</span>${langs()}${button("switchAccount", "switch-account", "switch", "ghost")}</div></header>${storageFailure ? `<div class="storage-warning" role="alert">${t("storageError")}</div>` : ""}<main class="content">${manager ? "" : employeeSessionBanner()}${page === "overview" ? (manager ? managerDashboard() : employeeDashboard()) : page === "tasks" ? (manager ? managerTasks() : employeeDashboard()) : page === "team" ? teamPage() : page === "employee" ? employeePage() : page === "history" && manager ? historyPage() : settingsPage()}<footer class="footer"><span>${t("footer")}</span><span>${icon("shield")}${t(storageFailure ? "sessionOnly" : "localSaved")}</span></footer></main></div></div>`;
 }
 function pageHeading(title, sub, actions = "") {
   return `<div class="page-heading"><div><h1>${title}</h1><p>${sub}</p></div><div class="heading-actions">${actions}</div></div>`;
@@ -1139,7 +1418,7 @@ function openTaskBreakdown(status = "", employee = "") {
 }
 
 function managerDashboard() {
-  return `${pageHeading(`${t("welcome")} ${esc(user().name.split(" ")[0])}.`, t("overviewSub"), button("newTask", "new-task", "plus", "primary"))}<div class="date-label" style="margin-top:-13px;margin-bottom:23px">${icon("calendar")}${new Intl.DateTimeFormat(locale(), { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Stockholm" }).format(new Date())} · Jönköping</div>${stats(state.tasks)}${dashboardCharts()}<div class="dashboard-grid"><section class="panel"><div class="panel-head"><div><h2>${t("taskOverview")}</h2><p class="muted">${t("acrossTeam")} · ${t("localTime")}</p></div>${button("viewAll", "navigate", "", "ghost", "tasks")}</div>${taskTable(sortTasks(state.tasks).slice(0, 7))}<div class="table-footer"><span>${t("showing")} ${Math.min(7, state.tasks.length)} ${t("of")} ${state.tasks.length} ${t("taskCount")}</span><span>${t("localSaved")}</span></div></section><div class="section-stack"><section class="panel"><div class="panel-head"><h2>${t("hub")}</h2>${icon("pin")}</div><div class="mini-map">${mapSvg()}<span class="map-overlay">${t("schematic")}</span></div><div class="hub-info"><strong>${t("hubSub")}</strong><p>${t("hubAddress")}</p><div class="hub-numbers"><div><strong>${new Set(state.tasks.map((x) => (typeof x.destination === "object" ? x.destination.en : x.destination))).size.toString().padStart(2, "0")}</strong><small>${t("localRoutes")}</small></div><div><strong>${state.tasks
+  return `${pageHeading(`${t("welcome")} ${esc(user().name.split(" ")[0])}.`, t("overviewSub"), button("newTask", "new-task", "plus", "primary"))}<div class="date-label" style="margin-top:-13px;margin-bottom:23px">${icon("calendar")}${new Intl.DateTimeFormat(locale(), { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Stockholm" }).format(new Date())} · Jönköping</div>${attendanceTeaser()}${stats(state.tasks)}${dashboardCharts()}<div class="dashboard-grid"><section class="panel"><div class="panel-head"><div><h2>${t("taskOverview")}</h2><p class="muted">${t("acrossTeam")} · ${t("localTime")}</p></div>${button("viewAll", "navigate", "", "ghost", "tasks")}</div>${taskTable(sortTasks(state.tasks).slice(0, 7))}<div class="table-footer"><span>${t("showing")} ${Math.min(7, state.tasks.length)} ${t("of")} ${state.tasks.length} ${t("taskCount")}</span><span>${t("localSaved")}</span></div></section><div class="section-stack"><section class="panel"><div class="panel-head"><h2>${t("hub")}</h2>${icon("pin")}</div><div class="mini-map">${mapSvg()}<span class="map-overlay">${t("schematic")}</span></div><div class="hub-info"><strong>${t("hubSub")}</strong><p>${t("hubAddress")}</p><div class="hub-numbers"><div><strong>${new Set(state.tasks.map((x) => (typeof x.destination === "object" ? x.destination.en : x.destination))).size.toString().padStart(2, "0")}</strong><small>${t("localRoutes")}</small></div><div><strong>${state.tasks
     .filter((x) => x.assignments.length === 0)
     .length.toString()
     .padStart(
@@ -1262,12 +1541,20 @@ function teamPage() {
     .join("")}</div>`;
 }
 function employeePage() {
-  const p = state.people.find(
-    (p) => p.id === employeeId && p.role === "employee",
-  );
+  const p = employees().find((p) => p.id === employeeId);
   if (!p) return teamPage();
   const tasks = tasksFor(p.id);
-  return `${pageHeading(t("employeeOverview"), t("teamSub"), button("backTeam", "navigate", "", "", "team"))}<section class="panel employee-banner">${avatar(p, true)}<div><h2>${esc(p.name)}</h2><p>${t(p.job)} · ${esc(p.email)}${p.phone ? " · " + esc(p.phone) : ""}</p></div>${button("assignTask", "assign-tasks", "plus", "primary", p.id)}</section>${stats(tasks, false)}<section class="panel"><div class="panel-head"><h2>${t("assignedTasks")} <span class="muted small">(${tasks.length})</span></h2></div>${taskTable(sortTasks(tasks), p.id)}</section>`;
+  return `${pageHeading(t("employeeOverview"), t("teamSub"), button("backTeam", "navigate", "", "", "team"))}<section class="panel employee-banner">${avatar(p, true)}<div><h2>${esc(p.name)}</h2><p>${t(p.job)} · ${esc(p.email)}${p.phone ? " · " + esc(p.phone) : ""}</p></div>${button("assignTask", "assign-tasks", "plus", "primary", p.id)}</section><div class="tabs" role="group" aria-label="${t("employeeOverview")}">${[
+    ["tasks", "currentTasks"],
+    ["history", "history"],
+  ]
+    .map(
+      ([id, label]) =>
+        `<button data-action="employee-manager-tab" data-id="${id}" class="${employeeManagerTab === id ? "active" : ""}" aria-pressed="${employeeManagerTab === id}">${icon(id === "history" ? "clock" : "tasks")}${t(label)}</button>`,
+    )
+    .join(
+      "",
+    )}</div>${employeeManagerTab === "history" ? historyContent(p.id) : `${stats(tasks, false)}<section class="panel"><div class="panel-head"><h2>${t("assignedTasks")} <span class="muted small">(${tasks.length})</span></h2>${button("viewHistory", "employee-history", "clock", "ghost", p.id)}</div>${taskTable(sortTasks(tasks), p.id)}</section>`}`;
 }
 function employeeDashboard() {
   const mine = tasksFor(session),
@@ -1298,6 +1585,187 @@ function employeeDashboard() {
         )
   }`;
 }
+function premisesGate() {
+  const inside = premisesMode === "inside";
+  return `<section class="premises-gate ${inside ? "inside" : "outside"}" aria-labelledby="premises-gate-title"><div class="gate-heading"><strong id="premises-gate-title">${icon("shield")}${t("premisesCheck")}</strong><span>${t("simulated")}</span></div><div class="premises-options" role="group" aria-label="${t("premisesCheck")}">${["inside", "outside"].map((mode) => `<button type="button" class="${premisesMode === mode ? "selected" : ""}" data-action="premises-mode" data-id="${mode}" aria-pressed="${premisesMode === mode}">${icon(mode === "inside" ? "pin" : "logout")}${t(mode === "inside" ? "insidePremises" : "outsidePremises")}</button>`).join("")}</div><div class="gate-result">${icon(inside ? "check" : "close")}<strong>${t(inside ? "gateInside" : "gateOutside")}</strong></div><p>${t("gateHelp")}</p><small>${t("gateSimulation")}</small></section>`;
+}
+function clockLabel(at) {
+  return new Intl.DateTimeFormat(locale(), {
+    timeZone: "Europe/Stockholm",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  }).format(new Date(at));
+}
+function historyDate(at) {
+  return new Intl.DateTimeFormat(locale(), {
+    timeZone: "Europe/Stockholm",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(new Date(at));
+}
+function stockholmDate(at) {
+  return new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Europe/Stockholm",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(at));
+}
+function durationLabel(ms) {
+  if (ms < 60000)
+    return `${Math.max(0, Math.floor(ms / 1000))} ${t("secondsShort")}`;
+  const minutes = Math.max(0, Math.floor(ms / 60000));
+  return `${Math.floor(minutes / 60)} ${t("hoursShort")} ${minutes % 60} ${t("minutesShort")}`;
+}
+function sourceTag(record) {
+  return `<span class="record-tag ${record.sample ? "sample" : "live"}">${t(record.sample ? "sampleRecord" : "liveDemoRecord")}</span>`;
+}
+function employeeSessionBanner() {
+  const record = currentAttendance();
+  if (!record) return "";
+  return `<section class="employee-session-banner"><span class="session-check">${icon("shield")}</span><div><strong>${t("signedInAt")} ${clockLabel(record.loginAt)}</strong><span>${t("premisesPassed")} · ${t("simulated")}</span><p>${t("signOutHelp")}</p></div>${button("signOut", "logout", "logout", "")}</section>`;
+}
+function attendanceTeaser() {
+  const open = state.attendance.filter((x) => !x.logoutAt).length,
+    today = state.attendance.filter(
+      (x) => stockholmDate(x.loginAt) === day(),
+    ).length;
+  return `<section class="attendance-teaser"><span class="session-check">${icon("clock")}</span><div><strong>${t("openSessions")}: ${open}</strong><span>${today} ${t("attendanceToday")} · ${t("simulated")}</span></div>${button("attendanceHistory", "navigate", "", "ghost", "history")}</section>`;
+}
+function historyData(employeeId = "") {
+  const id = employeeId || historyFilters.employee,
+    cutoff =
+      historyFilters.range === "7"
+        ? day(-6)
+        : historyFilters.range === "30"
+          ? day(-29)
+          : "";
+  const matches = (x, at) =>
+    (!id || x.employeeId === id) && (!cutoff || stockholmDate(at) >= cutoff);
+  return {
+    sessions: state.attendance
+      .filter((x) => matches(x, x.loginAt))
+      .sort((a, b) => b.loginAt.localeCompare(a.loginAt)),
+    events: state.employeeEvents
+      .filter((x) => matches(x, x.at))
+      .sort((a, b) => b.at.localeCompare(a.at)),
+    blocked: state.accessAttempts
+      .filter((x) => matches(x, x.at))
+      .sort((a, b) => b.at.localeCompare(a.at)),
+  };
+}
+function historyStats(data) {
+  const closedTime = data.sessions.reduce(
+    (ms, x) =>
+      ms + (x.logoutAt ? new Date(x.logoutAt) - new Date(x.loginAt) : 0),
+    0,
+  );
+  const values = [
+    ["recordedSessions", data.sessions.length, "calendar"],
+    ["openSessions", data.sessions.filter((x) => !x.logoutAt).length, "clock"],
+    ["closedSessionTime", durationLabel(closedTime), "logout"],
+    [
+      "completedHistory",
+      data.events.filter((x) => x.kind === "activityDone").length,
+      "check",
+    ],
+  ];
+  return `<div class="stats history-stats">${values.map(([label, value, ico]) => `<div class="stat"><span class="stat-label">${t(label)}${icon(ico)}</span><span class="stat-number">${esc(value)}</span></div>`).join("")}</div>`;
+}
+function historyPerson(id) {
+  const p = employees().find((p) => p.id === id);
+  return p
+    ? `<button class="history-person" data-action="employee-history" data-id="${esc(id)}">${avatar(p)}<span>${esc(p.name)}</span></button>`
+    : "—";
+}
+function attendanceTable(records) {
+  if (!records.length) return empty("noHistory", "noHistoryHelp");
+  return `<div class="table-wrap"><table class="history-table"><thead><tr><th>${t("employee")}</th><th>${t("historyDateLabel")}</th><th>${t("signInTime")}</th><th>${t("signOutTime")}</th><th>${t("sessionDuration")}</th><th>${t("recordSource")}</th><th>${t("viewRecord")}</th></tr></thead><tbody>${records.map((x) => `<tr><td>${historyPerson(x.employeeId)}</td><td class="history-date">${historyDate(x.loginAt)}</td><td><span class="clock-value">${clockLabel(x.loginAt)}</span><small class="history-secondary">${t("premisesPassed")}</small></td><td>${x.logoutAt ? `<span class="clock-value">${clockLabel(x.logoutAt)}</span>${stockholmDate(x.logoutAt) !== stockholmDate(x.loginAt) ? `<small class="history-secondary">${historyDate(x.logoutAt)}</small>` : ""}` : `<span class="open-session-label">${t("sessionOpen")}</span><small class="history-secondary">${t("openSession")}</small>`}</td><td><span class="clock-value">${durationLabel(new Date(x.logoutAt ?? Date.now()) - new Date(x.loginAt))}</span>${!x.logoutAt ? `<small class="history-secondary">${t("ongoing")}</small>` : ""}</td><td>${sourceTag(x)}</td><td>${button("viewRecord", "session-detail", "", "ghost", x.id)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function employeeEventsTable(records, emptyMessage = true) {
+  if (!records.length)
+    return emptyMessage
+      ? empty("noHistory", "noHistoryHelp")
+      : `<p class="muted small">${t("noSessionTasks")}</p>`;
+  return `<div class="table-wrap"><table class="history-table event-history-table"><thead><tr><th>${t("eventTime")}</th><th>${t("employee")}</th><th>${t("taskEvent")}</th><th>${t("task")}</th><th>${t("recordSource")}</th></tr></thead><tbody>${records
+    .map((x) => {
+      const actor = state.people.find((p) => p.id === x.actorId);
+      return `<tr><td class="history-date">${historyDate(x.at)}<small class="history-secondary clock-value">${clockLabel(x.at)}</small></td><td>${historyPerson(x.employeeId)}</td><td><span class="event-kind ${x.kind === "activityDone" ? "completed-event" : ""}">${icon(x.kind === "activityDone" ? "check" : x.kind === "activityNote" ? "note" : "tasks")}${t(x.kind)}</span>${actor && x.actorId !== x.employeeId ? `<small class="history-secondary">${t("performedBy")}: ${esc(actor.name)}</small>` : ""}</td><td>${x.taskId && getTask(x.taskId) ? `<button class="task-title" data-action="detail" data-id="${esc(x.taskId)}">${esc(localText(x.taskTitle))}</button>` : `<strong class="history-task-title">${esc(localText(x.taskTitle))}</strong>`}<small class="history-secondary">${esc(x.taskRef)}</small></td><td>${sourceTag(x)}</td></tr>`;
+    })
+    .join("")}</tbody></table></div>`;
+}
+function blockedAttemptsTable(records) {
+  if (!records.length) return empty("noHistory", "noHistoryHelp");
+  return `<div class="table-wrap"><table class="history-table"><thead><tr><th>${t("eventTime")}</th><th>${t("employee")}</th><th>${t("blockedReason")}</th><th>${t("recordSource")}</th></tr></thead><tbody>${records.map((x) => `<tr><td class="history-date">${historyDate(x.at)}<small class="history-secondary clock-value">${clockLabel(x.at)}</small></td><td>${historyPerson(x.employeeId)}</td><td><span class="blocked-reason">${icon("shield")}${t("outsideReason")}</span></td><td>${sourceTag(x)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function historyToolbar(employeeId = "") {
+  return `<div class="history-toolbar">${
+    !employeeId
+      ? `<div class="history-filter"><label for="history-employee">${t("employee")}</label><select id="history-employee" data-history-filter="employee">${options(
+          employees().map((p) => [p.id, p.name]),
+          historyFilters.employee,
+          "allEmployees",
+        )}</select></div>`
+      : ""
+  }<div class="history-filter"><label for="history-range">${t("dateRange")}</label><select id="history-range" data-history-filter="range">${options(
+    [
+      ["7", t("last7")],
+      ["30", t("last30")],
+      ["all", t("allHistory")],
+    ],
+    historyFilters.range,
+  )}</select></div><span>${icon("clock")}${t("localTime")}</span></div>`;
+}
+function historyContent(employeeId = "") {
+  const data = historyData(employeeId),
+    records =
+      historyType === "activity"
+        ? data.events
+        : historyType === "blocked"
+          ? data.blocked
+          : data.sessions;
+  return `${historyStats(data)}<section class="panel history-panel"><div class="panel-head"><div><h2>${t("attendanceHistory")}</h2><p class="muted">${t("historySeedHelp")}</p></div></div>${historyToolbar(employeeId)}<div class="tabs history-tabs" role="group" aria-label="${t("history")}">${[
+    ["attendance", "attendance", data.sessions.length],
+    ["activity", "employeeActivity", data.events.length],
+    ["blocked", "blockedAttempts", data.blocked.length],
+  ]
+    .map(
+      ([id, label, count]) =>
+        `<button data-action="history-type" data-id="${id}" class="${historyType === id ? "active" : ""}" aria-pressed="${historyType === id}">${t(label)} <span class="muted">(${count})</span></button>`,
+    )
+    .join(
+      "",
+    )}</div>${historyType === "activity" ? employeeEventsTable(records.slice(0, historyLimit)) : historyType === "blocked" ? blockedAttemptsTable(records.slice(0, historyLimit)) : attendanceTable(records.slice(0, historyLimit))}<div class="table-footer"><span>${t("showing")} ${Math.min(records.length, historyLimit)} ${t("of")} ${records.length}</span>${records.length > historyLimit ? button("showMore", "history-more", "", "ghost") : ""}</div></section><p class="history-disclaimer">${icon("shield")}${t("attendanceNote")}</p>`;
+}
+function historyPage() {
+  return `${pageHeading(t("attendanceHistory"), t("attendanceSub"))}${historyContent()}`;
+}
+function sessionDetail(id) {
+  if (!isManager()) return;
+  const record = state.attendance.find((x) => x.id === id);
+  if (!record) return;
+  const p = employees().find((p) => p.id === record.employeeId),
+    end = record.logoutAt ?? new Date().toISOString();
+  const events = state.employeeEvents
+    .filter(
+      (x) =>
+        x.employeeId === record.employeeId &&
+        x.at >= record.loginAt &&
+        x.at <= end,
+    )
+    .sort((a, b) => a.at.localeCompare(b.at));
+  showModal(
+    t("sessionDetails"),
+    `<div class="modal-body"><div class="session-modal-person">${avatar(p, true)}<div><h3>${esc(p?.name ?? "")}</h3><p>${historyDate(record.loginAt)} · ${sourceTag(record)}</p></div></div><dl class="detail-grid"><div><dt>${t("signInTime")}</dt><dd class="clock-value">${clockLabel(record.loginAt)}</dd></div><div><dt>${t("signOutTime")}</dt><dd class="clock-value">${record.logoutAt ? `${clockLabel(record.logoutAt)}${stockholmDate(record.logoutAt) !== stockholmDate(record.loginAt) ? " · " + historyDate(record.logoutAt) : ""}` : t("stillOpen")}</dd></div><div><dt>${t("sessionDuration")}</dt><dd>${durationLabel(new Date(end) - new Date(record.loginAt))}${!record.logoutAt ? " · " + t("ongoing") : ""}</dd></div><div><dt>${t("endReason")}</dt><dd>${t(!record.logoutAt ? "stillOpen" : record.endReason === "switch" ? "accountSwitch" : "manualSignOut")}</dd></div></dl><div class="session-verification">${icon("shield")}<span>${t("premisesPassed")}<small>${t("simulated")} · Torsvik</small></span></div><h3 style="margin-top:24px">${t("sessionTasks")} <span class="muted small">(${events.length})</span></h3><p class="muted small">${t("sessionTasksHelp")}</p><div class="session-event-list">${events.map((x) => `<div class="session-event"><span class="session-event-icon ${x.kind === "activityDone" ? "done" : ""}">${icon(x.kind === "activityDone" ? "check" : "tasks")}</span><div><strong>${esc(localText(x.taskTitle))}</strong><small>${t(x.kind)} · ${esc(x.taskRef)}${x.actorId !== record.employeeId ? " · " + esc(state.people.find((p) => p.id === x.actorId)?.name ?? "") : ""}</small></div><time>${clockLabel(x.at)}</time></div>`).join("") || `<p class="muted small">${t("noSessionTasks")}</p>`}</div></div>`,
+    button("close", "close"),
+    "session-detail",
+    id,
+  );
+}
+
 function settingsPage() {
   return `${pageHeading(t("settings"), t("settingsSub"))}<section class="panel settings-panel"><div class="settings-row"><div><strong>${t("language")}</strong><p>${t("languageHelp")}</p></div>${langs()}</div><div class="settings-row"><div><strong>${t("storageTitle")}</strong><p>${t("storageHelp")}</p><p>${t("demoNote")}</p></div></div>${isManager() ? `<div class="settings-row"><div><strong>${t("resetTitle")}</strong><p>${t("resetHelp")}</p></div>${button("reset", "reset", "refresh", "danger")}</div>` : ""}</section>`;
 }
@@ -1481,18 +1949,97 @@ function changeStatus(id, status, claim = false, targetId = session) {
   );
 }
 
+function currentAttendance() {
+  return state.attendance.find(
+    (x) =>
+      x.id === sessionAttendanceId && x.employeeId === session && !x.logoutAt,
+  );
+}
+function endEmployeeSession(reason = "manual") {
+  const record = currentAttendance();
+  if (record) {
+    record.logoutAt = new Date().toISOString();
+    record.endReason = reason;
+  }
+  sessionAttendanceId = null;
+  setTabValue(ATTENDANCE_SESSION_KEY, null);
+  return Boolean(record);
+}
+function reconcileEmployeeSession() {
+  if (user()?.role === "employee" && !currentAttendance()) {
+    session = null;
+    setSession(null);
+    sessionAttendanceId = null;
+    setTabValue(ATTENDANCE_SESSION_KEY, null);
+  }
+}
 function loginAs(id) {
+  const p = state.people.find((p) => p.id === id);
+  if (!p) return false;
+  if (p.role === "employee" && premisesMode === "outside") {
+    state.accessAttempts.unshift({
+      id: uid(),
+      employeeId: p.id,
+      at: new Date().toISOString(),
+      reason: "outside",
+      sample: false,
+    });
+    loginFeedback = "outside";
+    save();
+    render();
+    toast(t("outsideDenied"));
+    return false;
+  }
+  if (session === id && (p.role === "manager" || currentAttendance())) {
+    render();
+    return true;
+  }
+  if (user()) endEmployeeSession("switch");
   session = id;
   page = "overview";
   employeeTab = "mine";
+  employeeManagerTab = "tasks";
+  loginFeedback = "";
   filters = { search: "", status: "", assignee: "", priority: "" };
+  if (p.role === "employee") {
+    const record = {
+      id: uid(),
+      employeeId: id,
+      loginAt: new Date().toISOString(),
+      logoutAt: null,
+      premises: "inside",
+      sample: false,
+      endReason: null,
+    };
+    state.attendance.unshift(record);
+    sessionAttendanceId = record.id;
+    setTabValue(ATTENDANCE_SESSION_KEY, record.id);
+  }
   setSession(id);
+  save();
   render();
+  window.scrollTo({ top: 0, behavior: "instant" });
+  return true;
+}
+function logoutSession(reason = "manual") {
+  const recorded = endEmployeeSession(reason);
+  session = null;
+  setSession(null);
+  loginFeedback = "";
+  closeModal();
+  save();
+  render();
+  window.scrollTo({ top: 0, behavior: "instant" });
+  if (recorded) toast(t("sessionLogoutSaved"));
 }
 function navigate(id) {
   if (!user()) return;
-  if (["team", "employee"].includes(id) && !isManager()) return;
+  if (["team", "employee", "history"].includes(id) && !isManager()) return;
   page = id;
+  if (id === "history") {
+    historyLimit = 20;
+    historyType = "attendance";
+  }
   mobileOpen = false;
   filters = { search: "", status: "", assignee: "", priority: "" };
   closeModal();
@@ -1515,6 +2062,13 @@ function dispatch(event) {
     }
     return;
   }
+  if (a === "premises-mode" && !user()) {
+    premisesMode = id === "outside" ? "outside" : "inside";
+    setTabValue(LOCATION_KEY, premisesMode);
+    loginFeedback = "";
+    render();
+    return;
+  }
   if (a === "login-as") {
     if (state.people.some((p) => p.id === id)) loginAs(id);
     return;
@@ -1524,11 +2078,40 @@ function dispatch(event) {
     return;
   }
   if (!user()) return;
-  if (a === "logout") {
-    session = null;
-    setSession(null);
-    closeModal();
+  if (a === "logout" || a === "switch-account") {
+    logoutSession(a === "switch-account" ? "switch" : "manual");
+    return;
+  }
+  if (a === "employee-manager-tab" && isManager()) {
+    employeeManagerTab = id === "history" ? "history" : "tasks";
+    historyType = "attendance";
+    historyLimit = 20;
     render();
+    return;
+  }
+  if (a === "employee-history" && isManager()) {
+    employeeId = id;
+    employeeManagerTab = "history";
+    historyType = "attendance";
+    historyLimit = 20;
+    navigate("employee");
+    return;
+  }
+  if (a === "history-type" && isManager()) {
+    historyType = ["attendance", "activity", "blocked"].includes(id)
+      ? id
+      : "attendance";
+    historyLimit = 20;
+    render();
+    return;
+  }
+  if (a === "history-more" && isManager()) {
+    historyLimit += 20;
+    render();
+    return;
+  }
+  if (a === "session-detail" && isManager()) {
+    sessionDetail(id);
     return;
   }
   if (a === "toggle-menu") {
@@ -1575,6 +2158,7 @@ function dispatch(event) {
   }
   if (a === "employee" && isManager()) {
     employeeId = id;
+    employeeManagerTab = "tasks";
     navigate("employee");
     return;
   }
@@ -1796,6 +2380,14 @@ document.addEventListener("keydown", (event) => {
   }
 });
 document.addEventListener("change", (event) => {
+  const historyKey = event.target.dataset.historyFilter;
+  if (historyKey && isManager() && Object.hasOwn(historyFilters, historyKey)) {
+    historyFilters[historyKey] = event.target.value;
+    historyLimit = 20;
+    render();
+    return;
+  }
+
   const key = event.target.dataset.filter;
   if (key && Object.hasOwn(filters, key)) {
     filters[key] = event.target.value;
@@ -1841,6 +2433,7 @@ window.addEventListener("storage", (event) => {
       const next = migrateState(JSON.parse(event.newValue));
       if (validState(next)) {
         state = next;
+        reconcileEmployeeSession();
         closeModal();
         render();
       }
@@ -1851,5 +2444,6 @@ window.addEventListener("storage", (event) => {
     render();
   }
 });
+reconcileEmployeeSession();
 render();
 if (invalidStored) toast(t("invalidData"));

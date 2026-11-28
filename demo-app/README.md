@@ -16,7 +16,7 @@ No package installation is required. The app uses HTML, CSS and vanilla JavaScri
 
 ## Demo accounts
 
-Click any account on the sign-in screen, or enter its email and password.
+Set the **Premises check** to **Inside premises**, then click an employee account or enter its email and password. Select **Outside premises** to demonstrate a blocked employee sign-in. Managers can sign in in either mode.
 
 | Account        | Role               | Email              | Password  |
 | -------------- | ------------------ | ------------------ | --------- |
@@ -43,6 +43,11 @@ New employees get their own demo login, using the password entered by the manage
 - Employees can pick up unassigned open tasks, start their assignments and change statuses between open, in progress and done.
 - Handover notes and task activity history.
 - Twelve fictional tasks around Torsvik, Jönköping, Huskvarna, Bankeryd, Vaggeryd, Nässjö and Habo.
+- Simulated premises restriction applied to both quick employee access and email/password sign-in. No GPS permission or actual location is used.
+- Employee sign-in/sign-out records, blocked access attempts and persistent task-event snapshots.
+- Manager Attendance & history page with employee/date filters, attendance, task activity and blocked-sign-in tabs.
+- History tab on every employee overview, including session details and the task events during that session.
+- Twenty-one labelled sample shifts and 84 historical task events from the previous seven working days, separate from current tasks.
 - One-click demo account switching and manager-only demo reset.
 - Responsive layouts and keyboard-accessible native dialogs/forms.
 
@@ -57,17 +62,26 @@ New employees get their own demo login, using the password entered by the manage
 7. Toggle SV to demonstrate the Swedish interface and translated sample content.
 8. Before the next presentation, use Demo settings → Reset demo.
 
+To demonstrate premises access and attendance:
+
+1. On the sign-in screen, select Outside premises and try Erik. Access is blocked and the attempt is logged.
+2. Select Inside premises, sign in as Erik, and note the recorded time above his workday.
+3. Start or complete a task and add a handover note.
+4. Click Sign out to record the departure time. Switch account also closes the employee’s current session, with its own reason.
+5. Sign in as Sofia. Open Attendance & history, filter to Erik, and open his newest session to see the sign-in, sign-out and task events.
+6. Try the Task activity and Blocked sign-ins tabs, or open Team → Erik → History. Choose All history to see all seven sample working days.
+
 For a two-window walkthrough, open two tabs at the **same origin**. Sign in as Sofia in one and Erik in the other. Login sessions are per tab; tasks and employees sync through browser storage. The same record edited at almost the same time uses the most recent saved state.
 
 ## Storage and demo limitations
 
 This is a demonstration, not a secure production system. Accounts, passwords, tasks and notes are stored as readable JSON in `localStorage`. Role checks demonstrate the interface flow and do not provide real access control. Use fictional data only.
 
-Data stays in the current browser and origin; there is no server, cross-device sync, email, GPS tracking or real route planning. The map is a schematic illustration. Closing a tab ends that tab's simulated login; reloads retain it. Clearing browser storage removes demo changes. If storage is blocked or full, the app displays a warning and keeps changes only in memory.
+Data stays in the current browser and origin; there is no server, cross-device sync, email, GPS tracking or real route planning. The map is a schematic illustration. Reloading preserves the current attendance record and does not create another sign-in. A tab close is not treated as an observed sign-out: its record stays explicitly marked “No sign-out recorded.” A new tab requires a fresh sign-in. Use Sign out or Switch account to close a session. Clearing browser storage removes demo changes. If storage is blocked or full, the app displays a warning and keeps changes only in memory.
 
-Existing single-employee demo records migrate automatically to the shared-task model.
+Existing single-employee and shared-task demo records migrate automatically, preserving task edits and adding sample history once. Employees with an old, unrecorded login are returned to the sign-in screen to perform the premises check.
 
-Sample due dates are relative to the day the demo is first loaded or reset. All task deadlines use Stockholm time. User-written task content appears as entered and is not automatically translated.
+Sample due dates are relative to the day the demo is first loaded or reset. All task deadlines use Stockholm time. User-written task content appears as entered and is not automatically translated. History times also use Stockholm time. Recorded session duration includes breaks and should not be treated as hours worked or a payroll record. The premises gate is a visible simulation, not a real location or access-control system.
 
 ## Build and verification
 
