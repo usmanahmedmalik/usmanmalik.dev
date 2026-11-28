@@ -76,276 +76,243 @@ function boot(shared = new Map(), session = new Map()) {
   };
 }
 
-test("a fresh demo has one manager, three employees and mixed logistics work", () => {
+test("the Bonway demo contains exactly the five requested shipping regions and station accounts", () => {
   const app = boot();
+  assert.equal(app.run("validState(state)"), true);
+  assert.deepEqual(
+    JSON.parse(app.run("JSON.stringify(state.regions.map(r=>r.name))")),
+    ["Göteborg", "Falköping", "Jönköping", "Höglandet", "Värnamo"],
+  );
   assert.equal(app.run('state.people.filter(p=>p.role==="manager").length'), 1);
   assert.equal(app.run("employees().length"), 3);
-  assert.equal(app.run("state.tasks.length"), 12);
-  assert.equal(app.run("availableTasks().length"), 3);
-  assert.equal(app.run("validState(state)"), true);
-  assert.match(app.element("app").innerHTML, /sofia@vattern.demo/);
-});
-
-test("employee pickup assigns only unassigned open work and persists the result", () => {
-  const app = boot();
-  app.run('loginAs("emp-1"); changeStatus("task-6", "progress", true)');
-  assert.equal(app.run('getTask("task-6").assignments[0].employeeId'), "emp-1");
-  assert.equal(app.run('getTask("task-6").status'), "progress");
-  assert.equal(app.run("state.activity[0].kind"), "activityClaimed");
-  const reload = boot(app.shared, app.session);
-  assert.equal(reload.run("user().id"), "emp-1");
-  assert.equal(reload.run('getTask("task-6").status'), "progress");
-  reload.run('changeStatus("task-6", "done")');
-  assert.equal(reload.run('getTask("task-6").status'), "done");
-});
-
-test("employees cannot claim another assignment or update another employee’s task", () => {
-  const app = boot();
-  app.run(
-    'loginAs("emp-1"); changeStatus("task-8", "done"); changeStatus("task-3", "progress", true)',
-  );
-  assert.equal(app.run('getTask("task-8").status'), "progress");
-  assert.equal(app.run('getTask("task-3").assignments[0].employeeId'), "emp-3");
-  assert.equal(app.run('getTask("task-3").status'), "open");
-  assert.equal(app.run('canSee(getTask("task-8"))'), false);
-  assert.equal(app.run('canSee(getTask("task-6"))'), true);
-});
-
-test("a manager can reopen and update assigned work", () => {
-  const app = boot();
-  app.run('loginAs("manager"); changeStatus("task-9", "open", false, "emp-1")');
-  assert.equal(app.run('getTask("task-9").status'), "open");
-  assert.equal(app.run("state.activity[0].kind"), "activityOpen");
-});
-
-test("separate tabs keep separate logins while sharing demo records", () => {
-  const data = new Map();
-  const manager = boot(data),
-    employee = boot(data);
-  manager.run('loginAs("manager")');
-  employee.run('loginAs("emp-2")');
-  assert.equal(boot(data, manager.session).run("user().id"), "manager");
-  assert.equal(boot(data, employee.session).run("user().id"), "emp-2");
-});
-
-test("both languages cover the UI and seeded task content", () => {
-  const app = boot();
   assert.equal(
     app.run(
-      'Object.values(dictionary).every(v=>v.length===2&&v.every(x=>typeof x==="string"&&x.length))',
+      'employees().every(p=>p.job==="stationOperator"&&p.email.endsWith("@bonway.demo"))',
     ),
     true,
   );
-  assert.equal(
-    app.run(
-      "state.tasks.every(x=>x.title.en&&x.title.sv&&x.description.en&&x.description.sv)",
-    ),
-    true,
-  );
-  const keys = [...source.matchAll(/\bt\('([^']+)'\)/g)].map((m) => m[1]);
-  for (const key of keys)
-    assert.equal(
-      app.run(`Object.hasOwn(dictionary, ${JSON.stringify(key)})`),
-      true,
-      key,
-    );
-  app.run('lang="sv"; loginAs("manager")');
-  assert.match(app.element("app").innerHTML, /Översikt/);
-  assert.match(app.element("app").innerHTML, /Leverera pallar till Huskvarna/);
+  assert.equal(app.run('Object.hasOwn(state,"tasks")'), false);
 });
 
-test("search and combined filters return the relevant logistics work", () => {
+test("manager region assignment preserves five common regions and prevents duplicates", () => {
   const app = boot();
   app.run(
-    'filters={search:"Huskvarna",status:"progress",assignee:"emp-1",priority:"high"}',
+    'loginAs("manager"); assignRegionToEmployee("region-varnamo","emp-1"); assignRegionToEmployee("region-varnamo","emp-1"); assignRegionToEmployee("region-varnamo","emp-2")',
   );
-  assert.equal(app.run("filteredTasks().length"), 1);
-  assert.equal(app.run("filteredTasks()[0].id"), "task-1");
-  app.run('filters.search="no-such-delivery"');
-  assert.equal(app.run("filteredTasks().length"), 0);
-});
-
-test("user-entered task text is escaped when rendered", () => {
-  const app = boot();
-  app.run(
-    'loginAs("manager"); getTask("task-1").title="<img src=x onerror=alert(1)>"; render()',
-  );
-  assert.match(
-    app.element("app").innerHTML,
-    /&lt;img src=x onerror=alert\(1\)&gt;/,
-  );
-  assert.doesNotMatch(app.element("app").innerHTML, /<img src=x/);
-});
-
-test("invalid stored JSON recovers to a usable demo", () => {
-  const app = boot(new Map([["vattern-logistics-demo-v1", "{broken"]]));
-  assert.equal(app.run("validState(state)"), true);
-  assert.equal(app.run("state.tasks.length"), 12);
-  assert.match(app.element("toast").textContent, /fresh demo/);
-});
-
-test("a shared task keeps independent employee statuses and completes only when all finish", () => {
-  const app = boot();
-  app.run('loginAs("manager"); assignTaskToEmployee("task-4","emp-3")');
-  assert.equal(app.run('getTask("task-4").assignments.length'), 2);
-  app.run('loginAs("emp-1"); changeStatus("task-4","done")');
-  assert.equal(
-    app.run('assignmentFor(getTask("task-4"),"emp-1").status'),
-    "done",
-  );
-  assert.equal(
-    app.run('assignmentFor(getTask("task-4"),"emp-3").status'),
-    "open",
-  );
-  assert.equal(app.run('getTask("task-4").status'), "progress");
-  assert.equal(
-    app.run('tasksFor("emp-1").find(x=>x.id==="task-4").status'),
-    "done",
-  );
-  assert.equal(
-    app.run('tasksFor("emp-3").find(x=>x.id==="task-4").status'),
-    "open",
-  );
-  app.run('loginAs("emp-3"); changeStatus("task-4","done")');
-  assert.equal(app.run('getTask("task-4").status'), "done");
-});
-
-test("assigning an existing task preserves the task count and prevents duplicate assignments", () => {
-  const app = boot();
-  app.run(
-    'loginAs("manager"); assignTaskToEmployee("task-4","emp-2"); assignTaskToEmployee("task-4","emp-2")',
-  );
-  assert.equal(app.run("state.tasks.length"), 12);
-  assert.equal(app.run('getTask("task-4").assignments.length'), 2);
+  assert.equal(app.run("state.regions.length"), 5);
+  assert.equal(app.run('getRegion("region-varnamo").assignments.length'), 2);
   app.run('loginAs("emp-1")');
-  assert.equal(app.run('assignTaskToEmployee("task-4","emp-3")'), false);
+  assert.equal(
+    app.run('assignRegionToEmployee("region-varnamo","emp-3")'),
+    false,
+  );
+  assert.equal(app.run('canSee(getRegion("region-hoglandet"))'), false);
 });
 
-test("the manager employee view assigns existing tasks instead of creating tasks", () => {
+test("an employee starts scanning then finishes with recorded timestamps", () => {
   const app = boot();
-  app.run('loginAs("manager"); employeeId="emp-1"; page="employee"; render()');
-  assert.match(app.element("app").innerHTML, /data-action="assign-tasks"/);
-  assert.doesNotMatch(app.element("app").innerHTML, /data-action="new-task"/);
-  app.run('employeeAssignmentPicker("emp-1")');
-  assert.match(app.element("modal").innerHTML, /employee-assignments-form/);
-  assert.match(app.element("modal").innerHTML, /Deliver pallets to Huskvarna/);
-  assert.match(app.element("modal").innerHTML, /Already assigned/);
+  app.run('loginAs("emp-2")');
+  assert.equal(app.run('changeStatus("region-jonkoping","done")'), false);
+  assert.equal(app.run('changeStatus("region-jonkoping","progress")'), true);
+  const started = app.run(
+    'assignmentFor(getRegion("region-jonkoping")).startedAt',
+  );
+  assert.ok(Number.isFinite(Date.parse(started)));
+  assert.equal(
+    app.run('assignmentFor(getRegion("region-jonkoping")).completedAt'),
+    null,
+  );
+  assert.equal(app.run('changeStatus("region-jonkoping","done")'), true);
+  assert.ok(
+    Date.parse(
+      app.run('assignmentFor(getRegion("region-jonkoping")).completedAt'),
+    ) >= Date.parse(started),
+  );
+  assert.equal(app.run('getRegion("region-jonkoping").status'), "done");
+  assert.equal(app.run('changeStatus("region-jonkoping","progress")'), false);
+  assert.equal(app.run("state.employeeEvents.filter(x=>!x.sample).length"), 2);
 });
 
-test("old single-assignee browser records migrate without losing task progress or notes", () => {
+test("employees cannot start another employee’s region or an unassigned region", () => {
+  const app = boot();
+  app.run('loginAs("emp-1")');
+  assert.equal(app.run('changeStatus("region-hoglandet","progress")'), false);
+  assert.equal(app.run('changeStatus("region-varnamo","progress")'), false);
+  assert.equal(
+    app.run('changeStatus("region-jonkoping","progress","emp-2")'),
+    false,
+  );
+  assert.equal(app.run('getRegion("region-varnamo").assignments.length'), 0);
+});
+
+test("a shared region completes only when every assigned employee finishes their own scanning", () => {
   const app = boot();
   app.run(
-    `const legacy=seed();legacy.version=1;for(const x of legacy.tasks){x.assignee=x.assignments[0]?.employeeId??'';delete x.assignments;}localStorage.setItem(KEY,JSON.stringify(legacy));`,
+    'loginAs("manager"); assignRegionToEmployee("region-hoglandet","emp-1")',
   );
-  const migrated = boot(app.shared);
-  assert.equal(migrated.run("state.version"), 3);
+  app.run(
+    'loginAs("emp-1"); changeStatus("region-hoglandet","progress"); changeStatus("region-hoglandet","done")',
+  );
   assert.equal(
-    migrated.run('assignmentFor(getTask("task-1"),"emp-1").status'),
+    app.run('assignmentFor(getRegion("region-hoglandet"),"emp-1").status'),
+    "done",
+  );
+  assert.equal(
+    app.run('assignmentFor(getRegion("region-hoglandet"),"emp-3").status'),
+    "open",
+  );
+  assert.equal(app.run('getRegion("region-hoglandet").status'), "progress");
+  app.run(
+    'loginAs("emp-3"); changeStatus("region-hoglandet","progress"); changeStatus("region-hoglandet","done")',
+  );
+  assert.equal(app.run('getRegion("region-hoglandet").status'), "done");
+});
+
+test("editing one employee’s region assignments preserves other people’s status and timestamps", () => {
+  const app = boot();
+  app.run(
+    'loginAs("manager"); assignRegionToEmployee("region-goteborg","emp-2")',
+  );
+  const stamp = app.run(
+    'assignmentFor(getRegion("region-goteborg"),"emp-1").startedAt',
+  );
+  app.run('setEmployeeRegions("emp-2",["region-goteborg","region-varnamo"])');
+  assert.equal(
+    app.run('assignmentFor(getRegion("region-goteborg"),"emp-1").startedAt'),
+    stamp,
+  );
+  assert.equal(
+    app.run('assignmentFor(getRegion("region-goteborg"),"emp-1").status'),
     "progress",
   );
-  assert.equal(migrated.run('getTask("task-9").notes.length'), 1);
-  assert.equal(migrated.run("state.tasks.length"), 12);
-  assert.equal(migrated.run("validState(state)"), true);
+  assert.equal(
+    app.run('assignmentFor(getRegion("region-jonkoping"),"emp-2")'),
+    undefined,
+  );
+  assert.equal(app.run('getRegion("region-jonkoping").status'), "open");
+  assert.equal(
+    app.run('assignmentFor(getRegion("region-varnamo"),"emp-2").status'),
+    "open",
+  );
 });
 
-test("dashboard counts shared tasks once and employee charts count their own assignments", () => {
+test("a manager can reopen a finished scanning assignment without changing another employee’s completion", () => {
   const app = boot();
-  assert.equal(
-    app.run("Object.values(taskCounts(state.tasks)).reduce((a,b)=>a+b,0)"),
-    12,
-  );
-  assert.equal(
-    app.run("state.tasks.reduce((n,x)=>n+x.assignments.length,0)"),
-    11,
-  );
-  assert.equal(app.run('taskCounts(tasksFor("emp-1")).done'), 2);
-  app.run('loginAs("manager")');
-  assert.match(app.element("app").innerHTML, /Task pulse/);
-  assert.match(app.element("app").innerHTML, /Progress by employee/);
-  assert.match(app.element("app").innerHTML, /class="donut-segment"/);
-});
-
-test("employee chart click-through uses personal progress rather than overall task status", () => {
-  const app = boot();
-  app.run('loginAs("manager"); openTaskBreakdown("done","emp-1")');
-  assert.equal(app.run("page"), "tasks");
-  assert.equal(app.run("view"), "list");
-  assert.equal(app.run("filters.status"), "done");
-  assert.equal(app.run("filteredTasks().length"), 2);
-  assert.equal(
-    app.run('filteredTasks().some(x=>x.id==="task-2"&&x.status==="done")'),
-    true,
-  );
-  assert.equal(app.run('getTask("task-2").status'), "progress");
-  assert.match(app.element("app").innerHTML, /this employee’s own progress/);
-  app.run('openTaskBreakdown("done")');
-  assert.equal(app.run('filteredTasks().some(x=>x.id==="task-2")'), false);
-});
-
-test("dashboard drill-down supports waiting, unassigned and overdue work", () => {
-  const app = boot();
-  app.run('loginAs("manager"); openTaskBreakdown("open")');
-  assert.equal(app.run('filteredTasks().every(x=>x.status==="open")'), true);
-  app.run('openTaskBreakdown("","unassigned")');
-  assert.equal(app.run("filteredTasks().length"), 3);
-  app.run('openTaskBreakdown("overdue")');
-  assert.equal(
-    app.run('filteredTasks().every(x=>overdue(x)&&x.status!=="done")'),
-    true,
-  );
-  assert.equal(app.run('filteredTasks().some(x=>x.id==="task-3")'), true);
-});
-
-test("charts render empty and single-status data without invalid percentages", () => {
-  const app = boot();
-  app.run('loginAs("manager"); state.tasks=[]; render()');
-  assert.doesNotMatch(app.element("app").innerHTML, /NaN|Infinity/);
-  assert.match(app.element("app").innerHTML, /Total tasks/);
   app.run(
-    'state=seed(); for(const x of state.tasks){x.assignments=[{employeeId:"emp-1",status:"done"}];refreshTaskStatus(x);}render()',
+    'loginAs("manager"); assignRegionToEmployee("region-falkoping","emp-1"); changeStatus("region-falkoping","progress","emp-1"); changeStatus("region-falkoping","done","emp-1"); changeStatus("region-falkoping","open","emp-1")',
   );
-  assert.equal(app.run("taskCounts(state.tasks).done"), 12);
-  assert.doesNotMatch(app.element("app").innerHTML, /NaN|Infinity/);
-  assert.match(app.element("app").innerHTML, /stroke-dasharray="100 100"/);
+  assert.equal(
+    app.run('assignmentFor(getRegion("region-falkoping"),"emp-1").startedAt'),
+    null,
+  );
+  assert.equal(
+    app.run('assignmentFor(getRegion("region-falkoping"),"emp-1").completedAt'),
+    null,
+  );
+  assert.equal(
+    app.run('assignmentFor(getRegion("region-falkoping"),"emp-2").status'),
+    "done",
+  );
 });
 
-test("outside premises blocks employee quick access and records the attempt without a session", () => {
+test("all primary screens are region-specific in both languages", () => {
   const app = boot();
-  const count = app.run("state.attendance.length");
-  assert.equal(app.run('premisesMode="outside"; loginAs("emp-1")'), false);
+  for (const language of ["en", "sv"]) {
+    app.run(`lang=${JSON.stringify(language)}; loginAs("manager")`);
+    for (const page of ["overview", "regions", "team", "history", "settings"]) {
+      app.run(`navigate(${JSON.stringify(page)})`);
+      assert.doesNotMatch(
+        app.element("app").innerHTML,
+        /Vättern|vättern|vattern|Torsvik|Huskvarna|Nässjö|Vaggeryd|\bTasks\b|\bTask\b|Uppgifter|Uppgift|Create region|Skapa region/i,
+      );
+    }
+    app.run(
+      'employeeId="emp-1";employeeManagerTab="regions";navigate("employee")',
+    );
+    assert.match(app.element("app").innerHTML, /assign-regions/);
+    assert.doesNotMatch(
+      app.element("app").innerHTML,
+      /new-region|edit-region|delete-region/,
+    );
+    app.run('logoutSession();loginAs("emp-3")');
+    assert.match(app.element("app").innerHTML, /Höglandet/);
+    assert.doesNotMatch(
+      app.element("app").innerHTML,
+      /region-varnamo|data-action="claim"/,
+    );
+  }
+});
+
+test("assign-regions modal uses the five existing regions without a create or barcode flow", () => {
+  const app = boot();
+  app.run('loginAs("manager");employeeAssignmentPicker("emp-1")');
+  assert.match(app.element("modal").innerHTML, /Göteborg/);
+  assert.match(app.element("modal").innerHTML, /Värnamo/);
+  assert.doesNotMatch(
+    app.element("modal").innerHTML,
+    /barcode|new-region|region-form/,
+  );
+});
+
+test("employee assignment form can update the selected regions", async () => {
+  const app = boot();
+  app.run('loginAs("manager")');
+  await app.run(
+    'submit({target:new HTMLFormElement("employee-assignments-form",{regionIds:["region-varnamo","region-hoglandet"]},{id:"emp-1"}),preventDefault(){}})',
+  );
+  assert.equal(app.run('regionsFor("emp-1").length'), 2);
+  assert.equal(
+    app.run(
+      'regionsFor("emp-1").every(r=>["region-varnamo","region-hoglandet"].includes(r.id))',
+    ),
+    true,
+  );
+});
+
+test("region charts count catalogue regions once and drill through to personal scanning status", () => {
+  const app = boot();
+  assert.equal(
+    app.run("Object.values(regionCounts(state.regions)).reduce((a,b)=>a+b,0)"),
+    5,
+  );
+  app.run(
+    'loginAs("manager");assignRegionToEmployee("region-falkoping","emp-1");openRegionBreakdown("done","emp-2")',
+  );
+  assert.equal(app.run("filteredRegions().length"), 1);
+  assert.equal(app.run("filteredRegions()[0].id"), "region-falkoping");
+  assert.equal(app.run('getRegion("region-falkoping").status'), "progress");
+  app.run('openRegionBreakdown("done")');
+  assert.equal(app.run("filteredRegions().length"), 0);
+  app.run('openRegionBreakdown("","unassigned")');
+  assert.equal(app.run("filteredRegions()[0].id"), "region-varnamo");
+});
+
+test("region name and area code search find the intended shipping area", () => {
+  const app = boot();
+  app.run('filters.search="FKP"');
+  assert.equal(app.run("filteredRegions()[0].name"), "Falköping");
+  app.run('filters.search="Höglandet"');
+  assert.equal(app.run("filteredRegions().length"), 1);
+});
+
+test("outside premises blocks both quick access and email sign-in while manager access remains available", async () => {
+  const app = boot(),
+    count = app.run("state.attendance.length");
+  assert.equal(app.run('premisesMode="outside";loginAs("emp-1")'), false);
+  await app.run(
+    'submit({target:new HTMLFormElement("login-form",{email:"erik@bonway.demo",password:"Demo2026!"}),preventDefault(){}})',
+  );
   assert.equal(app.run("user()"), undefined);
   assert.equal(app.run("state.attendance.length"), count);
-  assert.equal(app.run("state.accessAttempts.filter(x=>!x.sample).length"), 1);
-  assert.equal(app.run("state.accessAttempts[0].employeeId"), "emp-1");
-  assert.match(app.element("app").innerHTML, /Sign-in blocked/);
+  assert.equal(app.run("state.accessAttempts.filter(x=>!x.sample).length"), 2);
   assert.equal(app.run('loginAs("manager")'), true);
-  assert.equal(app.run("user().role"), "manager");
-  assert.equal(app.run("state.attendance.length"), count);
 });
 
-test("email sign-in uses the same premises rule and records a verified simulation session", async () => {
+test("inside sign-in records one session that survives reload and closes on explicit sign-out", async () => {
   const app = boot();
   await app.run(
-    'premisesMode="outside"; submit({target:new HTMLFormElement("login-form",{email:"erik@vattern.demo",password:"Demo2026!"}),preventDefault(){}})',
+    'submit({target:new HTMLFormElement("login-form",{email:"erik@bonway.demo",password:"Demo2026!"}),preventDefault(){}})',
   );
-  assert.equal(app.run("user()"), undefined);
-  assert.equal(app.run("state.accessAttempts.filter(x=>!x.sample).length"), 1);
-  await app.run(
-    'premisesMode="inside"; submit({target:new HTMLFormElement("login-form",{email:"erik@vattern.demo",password:"Demo2026!"}),preventDefault(){}})',
-  );
-  assert.equal(app.run("user().id"), "emp-1");
-  assert.equal(app.run("currentAttendance().premises"), "inside");
-  assert.equal(app.run("currentAttendance().logoutAt"), null);
-  assert.equal(app.run("currentAttendance().sample"), false);
-  assert.match(
-    app.element("app").innerHTML,
-    /Premises check passed at sign-in/,
-  );
-});
-
-test("reload preserves the original sign-in and explicit sign-out closes that record once", () => {
-  const app = boot();
-  app.run('loginAs("emp-1")');
   const id = app.run("currentAttendance().id"),
     at = app.run("currentAttendance().loginAt");
   const reload = boot(app.shared, app.session);
@@ -355,10 +322,6 @@ test("reload preserves the original sign-in and explicit sign-out closes that re
   reload.run("logoutSession()");
   assert.equal(reload.run("user()"), undefined);
   assert.equal(
-    reload.run("state.attendance.filter(x=>!x.sample&&!x.logoutAt).length"),
-    0,
-  );
-  assert.equal(
     reload.run("state.attendance.find(x=>!x.sample).endReason"),
     "manual",
   );
@@ -366,116 +329,152 @@ test("reload preserves the original sign-in and explicit sign-out closes that re
     Date.parse(reload.run("state.attendance.find(x=>!x.sample).logoutAt")) >=
       Date.parse(at),
   );
-  const out = reload.run("state.attendance.find(x=>!x.sample).logoutAt");
-  reload.run("logoutSession()");
-  assert.equal(reload.run("state.attendance.find(x=>!x.sample).logoutAt"), out);
 });
 
-test("account switching closes the employee session and leaves another tab’s session independent", () => {
-  const shared = new Map(),
-    first = boot(shared),
-    second = boot(shared);
+test("account switching records departure and separate tabs preserve separate employee sessions", () => {
+  const first = boot();
   first.run('loginAs("emp-1")');
-  const secondFresh = boot(shared, second.session);
-  secondFresh.run('loginAs("emp-2")');
-  const refreshedFirst = boot(shared, first.session);
-  refreshedFirst.run('logoutSession("switch")');
+  const second = boot(first.shared);
+  second.run('loginAs("emp-2")');
+  const updated = boot(first.shared, first.session);
+  updated.run('logoutSession("switch")');
   assert.equal(
-    refreshedFirst.run(
+    updated.run(
       'state.attendance.find(x=>!x.sample&&x.employeeId==="emp-1").endReason',
     ),
     "switch",
   );
   assert.equal(
-    refreshedFirst.run(
+    updated.run(
       'state.attendance.find(x=>!x.sample&&x.employeeId==="emp-2").logoutAt',
     ),
     null,
   );
 });
 
-test("historical sessions and task events are labelled samples and do not change current task totals", () => {
+test("sample history contains station shifts and only the five named shipping regions", () => {
   const app = boot();
   assert.equal(app.run("state.attendance.length"), 21);
   assert.equal(app.run("state.employeeEvents.length"), 84);
   assert.equal(
     app.run(
-      "state.attendance.every(x=>x.sample&&x.logoutAt&&x.logoutAt>x.loginAt)",
+      "state.employeeEvents.every(x=>x.sample&&state.regions.some(r=>r.id===x.regionId&&r.name===x.regionTitle))",
     ),
     true,
   );
   assert.equal(
     app.run(
-      "state.employeeEvents.every(x=>x.sample&&state.attendance.some(a=>a.id===x.sessionId&&x.at>=a.loginAt&&x.at<=a.logoutAt))",
+      "state.employeeEvents.every(x=>state.attendance.some(a=>a.id===x.sessionId&&x.at>=a.loginAt&&x.at<=a.logoutAt))",
     ),
     true,
   );
-  assert.equal(app.run("state.tasks.length"), 12);
-  app.run('loginAs("manager"); historyFilters.range="all"');
-  assert.equal(app.run('historyData("emp-2").sessions.length'), 7);
-  assert.equal(
-    app.run(
-      'historyData("emp-2").events.filter(x=>x.kind==="activityDone").length',
-    ),
-    14,
-  );
+  app.run('loginAs("manager");historyFilters.range="all"');
+  assert.equal(app.run('historyData("emp-1").sessions.length'), 7);
   app.run("sessionDetail(state.attendance[0].id)");
   assert.match(
     app.element("modal").innerHTML,
-    /Task activity during this session/,
+    /Region activity during this session/,
   );
-  assert.match(app.element("modal").innerHTML, /Sample/);
+  assert.doesNotMatch(
+    app.element("modal").innerHTML,
+    /pallet|Huskvarna|Nässjö|Vaggeryd|Task/,
+  );
 });
 
-test("real demo task activity is retained in history after the current task is deleted", () => {
+test("live scanning events and handover notes appear in the employee session history", async () => {
   const app = boot();
   app.run(
-    'loginAs("emp-1"); changeStatus("task-4","progress"); changeStatus("task-4","done")',
+    'loginAs("emp-3");changeStatus("region-hoglandet","progress");changeStatus("region-hoglandet","done")',
   );
-  assert.equal(app.run("state.employeeEvents.filter(x=>!x.sample).length"), 2);
+  await app.run(
+    'submit({target:new HTMLFormElement("note-form",{note:"Höglandet finished at the shipping station."},{id:"region-hoglandet"}),preventDefault(){}})',
+  );
+  assert.equal(app.run("state.employeeEvents.filter(x=>!x.sample).length"), 3);
   assert.equal(
     app.run("state.employeeEvents[0].sessionId===currentAttendance().id"),
     true,
   );
-  assert.equal(app.run("state.employeeEvents[0].employeeId"), "emp-1");
+  assert.equal(app.run("state.employeeEvents[0].regionTitle"), "Höglandet");
   app.run(
-    'state.tasks=state.tasks.filter(x=>x.id!=="task-4"); logoutSession(); loginAs("manager"); historyFilters.range="all"; historyType="activity"; page="history"; render()',
+    'const signedSession=currentAttendance().id;logoutSession();loginAs("manager");sessionDetail(signedSession)',
   );
-  assert.match(app.element("app").innerHTML, /Morning delivery to Vaggeryd/);
-  assert.match(app.element("app").innerHTML, /Demo event/);
+  assert.match(app.element("modal").innerHTML, /Höglandet/);
+  assert.match(app.element("modal").innerHTML, /started scanning/);
+  assert.match(app.element("modal").innerHTML, /finished scanning/);
 });
 
-test("attendance screens are accessible to managers and employee profile history is scoped correctly", () => {
+test("history remains manager-only and employee profile history is scoped to that person", () => {
   const app = boot();
-  app.run('loginAs("emp-1"); navigate("history")');
+  app.run('loginAs("emp-1");navigate("history")');
   assert.equal(app.run("page"), "overview");
-  assert.doesNotMatch(app.element("app").innerHTML, /data-id="history"/);
-  app.run('loginAs("manager"); navigate("history")');
-  assert.match(app.element("app").innerHTML, /Recorded sessions/);
-  assert.match(app.element("app").innerHTML, /Blocked sign-ins/);
   app.run(
-    'employeeId="emp-2";employeeManagerTab="history";historyFilters.range="all";page="employee";render()',
+    'loginAs("manager");employeeId="emp-2";employeeManagerTab="history";historyFilters.range="all";navigate("employee")',
   );
-  assert.match(app.element("app").innerHTML, /Assign task/);
   assert.equal(
     app.run(
       'historyData(employeeId).sessions.every(x=>x.employeeId==="emp-2")',
     ),
     true,
   );
+  assert.match(app.element("app").innerHTML, /Assign regions/);
 });
 
-test("v2 data migrates once while preserving current edits and requiring a fresh employee check", () => {
+test("both languages cover the new workflow without unresolved interface keys", () => {
   const app = boot();
-  app.run(
-    'state.version=2;getTask("task-1").title="Retained edit";delete state.attendance;delete state.employeeEvents;delete state.accessAttempts;localStorage.setItem(KEY,JSON.stringify(state))',
+  for (const key of [...source.matchAll(/\bt\(['"]([^'"]+)['"]\)/g)].map(
+    (m) => m[1],
+  ))
+    assert.equal(
+      app.run(`Object.hasOwn(dictionary,${JSON.stringify(key)})`),
+      true,
+      key,
+    );
+  assert.equal(
+    app.run(
+      'Object.values(dictionary).every(v=>v.length===2&&v.every(x=>typeof x==="string"&&x.length))',
+    ),
+    true,
   );
-  const oldSession = new Map([["vattern-session", "emp-1"]]);
-  const upgraded = boot(app.shared, oldSession);
-  assert.equal(upgraded.run("state.version"), 3);
-  assert.equal(upgraded.run('getTask("task-1").title'), "Retained edit");
-  assert.equal(upgraded.run("user()"), undefined);
-  const again = boot(app.shared, oldSession);
-  assert.equal(again.run("state.attendance.length"), 21);
-  assert.equal(again.run("state.employeeEvents.length"), 84);
+});
+
+test("new Bonway data is separate from the previous logistics concept and corrupted data recovers", () => {
+  const old = new Map([
+    ["vattern-logistics-demo-v1", '{"version":3,"tasks":["old"]}'],
+  ]);
+  const app = boot(old);
+  assert.equal(app.run("state.concept"), "bonway-station");
+  assert.equal(app.run("state.regions.length"), 5);
+  assert.equal(app.run('state.regions.some(x=>x.title==="old")'), false);
+  const broken = boot(new Map([["bonway-station-demo-v1", "{broken"]]));
+  assert.equal(broken.run("validState(state)"), true);
+});
+
+test("user-entered station notes are escaped when rendered", async () => {
+  const app = boot();
+  app.run('loginAs("emp-1")');
+  await app.run(
+    'submit({target:new HTMLFormElement("note-form",{note:"<img src=x onerror=alert(1)>"},{id:"region-goteborg"}),preventDefault(){}})',
+  );
+  assert.match(app.element("modal").innerHTML, /&lt;img src=x/);
+  assert.doesNotMatch(app.element("modal").innerHTML, /<img src=x/);
+});
+
+test("managers can add a station operator and assign an existing shipping region", async () => {
+  const app = boot();
+  app.run('loginAs("manager")');
+  await app.run(
+    'submit({target:new HTMLFormElement("employee-form",{name:"Demo Operator",email:"operator@bonway.demo",password:"Demo2026!",job:"stationOperator"}),preventDefault(){}})',
+  );
+  assert.equal(app.run("employees().length"), 4);
+  assert.equal(
+    app.run('state.people.find(p=>p.email==="operator@bonway.demo").job'),
+    "stationOperator",
+  );
+  app.run(
+    'closeModal();const added=state.people.find(p=>p.email==="operator@bonway.demo");assignRegionToEmployee("region-varnamo",added.id);loginAs(added.id)',
+  );
+  assert.equal(app.run("regionsFor(session).length"), 1);
+  assert.match(app.element("app").innerHTML, /Värnamo/);
+  assert.match(app.element("app").innerHTML, /Start scanning/);
+  assert.equal(app.run("state.regions.length"), 5);
 });

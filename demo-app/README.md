@@ -1,8 +1,20 @@
-# Vättern Logistics demo
+# Bonway · Jönköping regional shipping demo
 
-A responsive, buildless JavaScript demo for a fictional logistics company in Jönköping, Sweden. All application files live in `demo-app/`.
+A small, responsive concept app for a shipping subdepartment in Jönköping. Managers assign shipping regions; employees sign in at the station, start scanning their assigned regions and mark them done.
 
-## Open locally
+All files live in `demo-app/`. The app uses vanilla JavaScript, HTML, CSS and browser storage, with no package installation required.
+
+## The five shipping regions
+
+1. Göteborg — GBG
+2. Falköping — FKP
+3. Jönköping — JKG
+4. Höglandet — HGL
+5. Värnamo — VMO
+
+These are the five department areas supplied for this pitch, rather than a claim about Bonway’s national organisational regions. There is no generic task creation, delivery-route, deadline or priority workflow.
+
+## Run locally
 
 From this folder:
 
@@ -10,78 +22,71 @@ From this folder:
 python3 -m http.server 4173 --bind 127.0.0.1
 ```
 
-Open <http://127.0.0.1:4173/>. You can also serve the folder through Herd at `/demo-app/` on the parent site's domain. Use a consistent URL: browser data belongs to its origin.
+Open <http://127.0.0.1:4173/>. The folder can also be served through Herd at `/demo-app/` on the parent site's domain. Use a consistent origin for browser data.
 
-No package installation is required. The app uses HTML, CSS and vanilla JavaScript. Fonts load from Google Fonts when available, with local system fallbacks.
+## Fictional demo accounts
 
-## Demo accounts
+| Person         | Role             | Email             | Password  |
+| -------------- | ---------------- | ----------------- | --------- |
+| Sofia Lindberg | Manager          | sofia@bonway.demo | Demo2026! |
+| Erik Andersson | Station operator | erik@bonway.demo  | Demo2026! |
+| Lina Karlsson  | Station operator | lina@bonway.demo  | Demo2026! |
+| Amir Nilsson   | Station operator | amir@bonway.demo  | Demo2026! |
 
-Set the **Premises check** to **Inside premises**, then click an employee account or enter its email and password. Select **Outside premises** to demonstrate a blocked employee sign-in. Managers can sign in in either mode.
+Click an account card or enter its credentials. New employees can be added with a name, email and demo password; phone is optional.
 
-| Account        | Role               | Email              | Password  |
-| -------------- | ------------------ | ------------------ | --------- |
-| Sofia Lindberg | Manager            | sofia@vattern.demo | Demo2026! |
-| Erik Andersson | Driver             | erik@vattern.demo  | Demo2026! |
-| Lina Karlsson  | Warehouse operator | lina@vattern.demo  | Demo2026! |
-| Amir Nilsson   | Driver             | amir@vattern.demo  | Demo2026! |
+## Pitch walkthrough
 
-New employees get their own demo login, using the password entered by the manager. The sign-in screen also adds a quick-access card for them.
+1. Sign in as Sofia. The dashboard shows the five shipping regions, not-started/scanning/finished totals, employee progress and station attendance.
+2. Select **Assign regions**. Choose an employee and check the regions they should handle. The same region can be assigned to more than one employee, with separate progress for each.
+3. Open **Team → employee** to inspect their assigned regions. The primary action is **Assign regions**.
+4. Switch accounts. On the sign-in screen, choose **Outside premises** and try an employee account. Access is blocked and the attempt is logged.
+5. Choose **Inside premises** and sign in. The employee sees only their assigned regions and the recorded sign-in time.
+6. Select **Start scanning**, then **Mark as done** when finished. The app records both timestamps and shows the updates to the manager. Scanning is a start/finish workflow; it does not scan barcodes or use a camera.
+7. Add a station handover note if useful, then sign out. Switching accounts also records sign-out, with its own reason.
+8. As Sofia, open **Attendance & history** or **Team → employee → History**. Filter by employee/date and open a session to see region scanning starts, finishes and handover activity.
+9. Toggle **SV / EN** to demonstrate Swedish and English. Use **Demo settings → Reset demo** before the next presentation.
 
-## Features
+## Manager features
 
-- English and Swedish interface, dates, statuses and bilingual sample tasks.
-- Manager dashboard with clickable status totals, a task-status donut, per-employee stacked progress bars, overdue/unassigned shortcuts, workload and activity.
-- Click chart segments or legend rows to open matching tasks. Employee chart filters use that employee’s own status; overall charts count each shared task once.
-- Create and edit a common task list. Assign one shared task to several employees without duplicating it.
-- Employee overview uses **Assign task** to select from existing tasks.
-- Track open, in progress and done independently for each assigned employee. Overall status is done only when everyone finishes.
-- Manage a task’s employee assignments from its details, preserving existing progress for employees who remain assigned.
-- Search tasks and filter by employee, priority or status; list and board views.
-- Add employees with name, email, demo password and optional phone. Select a basic role.
-- Individual employee overview with assigned tasks and completion totals.
-- Employee views for assigned, available and completed work.
-- Employees can pick up unassigned open tasks, start their assignments and change statuses between open, in progress and done.
-- Handover notes and task activity history.
-- Twelve fictional tasks around Torsvik, Jönköping, Huskvarna, Bankeryd, Vaggeryd, Nässjö and Habo.
-- Simulated premises restriction applied to both quick employee access and email/password sign-in. No GPS permission or actual location is used.
-- Employee sign-in/sign-out records, blocked access attempts and persistent task-event snapshots.
-- Manager Attendance & history page with employee/date filters, attendance, task activity and blocked-sign-in tabs.
-- History tab on every employee overview, including session details and the task events during that session.
-- Twenty-one labelled sample shifts and 84 historical task events from the previous seven working days, separate from current tasks.
-- One-click demo account switching and manager-only demo reset.
-- Responsive layouts and keyboard-accessible native dialogs/forms.
+- Fixed catalogue of the five named regions.
+- Region assignment from the dashboard, region list and individual employee overview.
+- Assign a region to several employees; uncheck a region to remove an employee assignment.
+- Existing assignments retain their progress and timestamps when other assignments change.
+- Clickable status donut, employee progress bars and summary cards, with filtered region drill-through.
+- Region search, status/employee filters and list/board views.
+- Overall region status is finished only when every assigned employee is done. Partial completion counts as scanning/in progress.
+- View each employee’s scanning start and finish time; reopen a finished assignment when required.
+- Add employees and review attendance, region activity, blocked sign-ins and session details.
 
-## A useful three-minute walkthrough
+## Employee features
 
-1. Sign in as Sofia. Click the status donut to explore waiting, in-progress and finished tasks. Click an employee’s bar segment to see that person’s matching assignments. Try the overdue and unassigned shortcuts.
-2. Create a shared task in All tasks, with a pickup, destination and deadline.
-3. Open Team, then Erik’s individual overview. Click Assign task and select that existing task. Repeat from Amir’s overview to assign the same task to him.
-4. Switch to Erik. Start the task, add a handover note and mark it done. Amir’s assignment remains open.
-5. Open Available to pick up and claim a task. It becomes assigned to Erik and in progress.
-6. Switch back to Sofia to show the shared task’s employee statuses, completion count and activity history.
-7. Toggle SV to demonstrate the Swedish interface and translated sample content.
-8. Before the next presentation, use Demo settings → Reset demo.
+- Simulated inside-premises check applied to account cards and email/password sign-in.
+- Only manager-assigned regions are visible; no self-pickup of unassigned regions.
+- Not started → Start scanning → Mark as done, with timestamps.
+- Separate progress for each employee, even when they share a region.
+- Finished tab and station handover notes.
+- Sign-in time and explicit sign-out recording.
 
-To demonstrate premises access and attendance:
+## Sample data and storage
 
-1. On the sign-in screen, select Outside premises and try Erik. Access is blocked and the attempt is logged.
-2. Select Inside premises, sign in as Erik, and note the recorded time above his workday.
-3. Start or complete a task and add a handover note.
-4. Click Sign out to record the departure time. Switch account also closes the employee’s current session, with its own reason.
-5. Sign in as Sofia. Open Attendance & history, filter to Erik, and open his newest session to see the sign-in, sign-out and task events.
-6. Try the Task activity and Blocked sign-ins tabs, or open Team → Erik → History. Choose All history to see all seven sample working days.
+The current demo starts with five regions, four employee assignments, one manager and three fictional station operators. Sample attendance includes 21 shifts and 84 region scanning events from the previous seven working days. Historical region activity is separate from current region progress and clearly labelled **Sample**.
 
-For a two-window walkthrough, open two tabs at the **same origin**. Sign in as Sofia in one and Erik in the other. Login sessions are per tab; tasks and employees sync through browser storage. The same record edited at almost the same time uses the most recent saved state.
+This Bonway concept uses its own browser-storage keys. Previous generic logistics-demo data is not mixed into the pitch or relabelled as Bonway activity.
 
-## Storage and demo limitations
+Data is shared between tabs at the same origin in this browser. Sign-in sessions are per tab, so a manager and employee can be demonstrated side by side. The last saved state wins for nearly simultaneous edits. There is no cross-device synchronisation.
 
-This is a demonstration, not a secure production system. Accounts, passwords, tasks and notes are stored as readable JSON in `localStorage`. Role checks demonstrate the interface flow and do not provide real access control. Use fictional data only.
+Region assignments and statuses persist between sign-ins. Starting a new login does not reset completed work. A manager can reopen an assignment or reset the entire demo for another walkthrough.
 
-Data stays in the current browser and origin; there is no server, cross-device sync, email, GPS tracking or real route planning. The map is a schematic illustration. Reloading preserves the current attendance record and does not create another sign-in. A tab close is not treated as an observed sign-out: its record stays explicitly marked “No sign-out recorded.” A new tab requires a fresh sign-in. Use Sign out or Switch account to close a session. Clearing browser storage removes demo changes. If storage is blocked or full, the app displays a warning and keeps changes only in memory.
+Reloading retains the original attendance session without creating another sign-in. Sign out or Switch account records departure. Closing a tab does not invent a sign-out time; that record remains explicitly marked as unrecorded/open. All times use Stockholm time.
 
-Existing single-employee and shared-task demo records migrate automatically, preserving task edits and adding sample history once. Employees with an old, unrecorded login are returned to the sign-in screen to perform the premises check.
+Accounts and passwords are readable demo data in localStorage. Authentication and the premises gate are simulated. No GPS, actual scanner, barcode service, Bonway system, payroll integration or server is connected. Use fictional data only. Session duration includes breaks and is not a payroll record.
 
-Sample due dates are relative to the day the demo is first loaded or reset. All task deadlines use Stockholm time. User-written task content appears as entered and is not automatically translated. History times also use Stockholm time. Recorded session duration includes breaks and should not be treated as hours worked or a payroll record. The premises gate is a visible simulation, not a real location or access-control system.
+## Branding and assets
+
+The public [Bonway website](https://bonway.se/) is the branding reference. The unmodified public [Bonway logo](https://www.bonway.se/wp-content/uploads/2023/05/bonway.png) is bundled in `assets/bonway-logo.png` for the pitch. The app identifies itself as a department concept demo; employees and operational activity are fictional. The region diagram is schematic and not a geographic route planner.
+
+Google Fonts are optional, with system-font fallbacks. There are no external JavaScript dependencies.
 
 ## Build and verification
 
@@ -91,13 +96,6 @@ node --test tests/app.test.mjs
 node build.mjs
 ```
 
-`build.mjs` copies the three application files into `dist/`. That output is also used for private Sites hosting. `.openai/hosting.json` preserves the linked Site ID. Source files remain directly runnable without a build.
+The build copies the application and bundled logo into `dist/` for private Sites hosting. `.openai/hosting.json` retains the existing private Site ID. Source files also run directly without a build.
 
-Browser validation covered manager task creation, selection of existing shared tasks, assigning one task to multiple employees, independent employee progress, adding an employee and signing in with its credentials, employee status changes and notes, claiming unassigned work, individual employee views, task search and board view, English/Swedish switching, reload persistence, and narrow-screen rendering.
-
-## Good next additions
-
-- Proof of delivery with a photo and recipient signature.
-- A simple exception flow for delays, damaged cargo and failed deliveries.
-- Drag-and-drop dispatch planning and route grouping.
-- For a real pilot: secure authentication, server storage and shared live updates across devices.
+Automated checks cover the five-region catalogue, assignment permissions, shared-region progress, start/finish timestamps, region-specific screens in both languages, chart drill-through, premises login, attendance persistence and historical scanning activity.

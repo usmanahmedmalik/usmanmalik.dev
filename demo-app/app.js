@@ -1,26 +1,26 @@
 "use strict";
-const KEY = "vattern-logistics-demo-v1",
-  LANG_KEY = "vattern-language",
-  SESSION_KEY = "vattern-session",
-  ATTENDANCE_SESSION_KEY = "vattern-attendance-session",
-  LOCATION_KEY = "vattern-demo-location";
+const KEY = "bonway-station-demo-v1",
+  LANG_KEY = "bonway-language",
+  SESSION_KEY = "bonway-session",
+  ATTENDANCE_SESSION_KEY = "bonway-attendance-session",
+  LOCATION_KEY = "bonway-demo-location";
 const dictionary = {
   teamMembersLabel: ["employees assigned", "medarbetare tilldelade"],
-  assignTask: ["Assign task", "Tilldela uppgift"],
+  assignRegion: ["Assign regions", "Tilldela regioner"],
   assignPeople: ["Assign employees", "Tilldela medarbetare"],
   assignmentHelp: [
-    "Select existing tasks to assign. A task can belong to several employees.",
-    "Välj befintliga uppgifter att tilldela. En uppgift kan tilldelas flera medarbetare.",
+    "Choose the shipping regions for this employee. Several employees can work in the same region.",
+    "Välj utlastningsregioner för medarbetaren. Flera medarbetare kan arbeta i samma region.",
   ],
   sharedHelp: [
-    "Each employee has their own progress. The task is done when everyone has finished.",
-    "Varje medarbetare har egen status. Uppgiften är klar när alla är färdiga.",
+    "Each employee starts and finishes their own scanning. The region is finished when everyone assigned is done.",
+    "Varje medarbetare startar och avslutar sin egen skanning. Regionen är klar när alla tilldelade medarbetare är färdiga.",
   ],
   assignmentsSaved: ["Assignments saved", "Tilldelningarna har sparats"],
   alreadyAssigned: ["Already assigned", "Redan tilldelad"],
-  selectTasks: ["Select tasks", "Välj uppgifter"],
+  selectRegions: ["Select regions", "Välj regioner"],
   selectEmployees: ["Select employees", "Välj medarbetare"],
-  searchExisting: ["Search existing tasks…", "Sök befintliga uppgifter…"],
+  searchExisting: ["Search shipping regions…", "Sök utlastningsregioner…"],
   assignmentStatus: ["Employee progress", "Medarbetarnas status"],
   overallStatus: ["Overall status", "Samlad status"],
   yourStatus: ["Your status", "Din status"],
@@ -29,45 +29,46 @@ const dictionary = {
     "Inga medarbetare tilldelade ännu",
   ],
   completedBy: ["finished", "klara"],
-  activityUnassigned: ["removed an assignment", "tog bort en tilldelning"],
-  createFirst: [
-    "Create shared tasks in All tasks first.",
-    "Skapa gemensamma uppgifter under Alla uppgifter först.",
+  activityUnassigned: [
+    "removed a region assignment",
+    "tog bort en regiontilldelning",
   ],
-  taskPulse: ["Task pulse", "Uppgiftsstatus"],
-  taskPulseSub: ["Every task, counted once.", "Varje uppgift räknas en gång."],
-  awaitingPickup: ["Awaiting pickup", "Väntar på start"],
+  regionPulse: ["Region status", "Regionstatus"],
+  regionPulseSub: [
+    "Each shipping region is counted once.",
+    "Varje utlastningsregion räknas en gång.",
+  ],
+  awaitingPickup: ["Not started", "Ej påbörjad"],
   finished: ["Finished", "Slutförda"],
   chartHint: [
-    "Select a segment or status to explore the tasks.",
-    "Välj ett segment eller en status för att se uppgifterna.",
+    "Select a status or employee bar to see the matching regions.",
+    "Välj en status eller medarbetarens stapel för att se motsvarande regioner.",
   ],
-  totalTasks: ["Total tasks", "Totalt antal uppgifter"],
+  totalRegions: ["Shipping regions", "Utlastningsregioner"],
   teamProgress: ["Progress by employee", "Status per medarbetare"],
   teamProgressSub: [
-    "See who is moving work forward.",
-    "Se hur arbetet går framåt i teamet.",
+    "Not started, scanning or finished — for each employee.",
+    "Ej påbörjad, skannar eller klar — för varje medarbetare.",
   ],
   sharedChartHelp: [
-    "Shared tasks count once per assigned employee here.",
-    "Här räknas gemensamma uppgifter en gång per tilldelad medarbetare.",
+    "Each assigned region is counted separately for each employee here.",
+    "Här räknas varje tilldelad region separat för varje medarbetare.",
   ],
   assignmentsLabel: ["assignments", "tilldelningar"],
-  viewMatching: ["View matching tasks", "Visa matchande uppgifter"],
+  viewMatching: ["View matching regions", "Visa matchande regioner"],
   waitingHelp: [
-    "Open tasks include assigned work that has not started and unassigned tasks.",
-    "Öppna uppgifter omfattar tilldelat arbete som inte har påbörjats och uppgifter som inte har tilldelats.",
+    "Not started includes unassigned regions and assigned regions where scanning has not begun.",
+    "Ej påbörjad omfattar regioner som inte tilldelats och tilldelade regioner där skanningen inte har börjat.",
   ],
-  overdueTasks: ["Overdue tasks", "Försenade uppgifter"],
-  unassignedTasks: ["Unassigned tasks", "Ej tilldelade uppgifter"],
+  unassignedRegions: ["Unassigned regions", "Ej tilldelade regioner"],
   employeeStatus: ["Employee status", "Medarbetarens status"],
   employeeFilterHelp: [
-    "Statuses below show this employee’s own progress on shared tasks.",
-    "Statusarna nedan visar medarbetarens egen status för gemensamma uppgifter.",
+    "Statuses below show this employee’s scanning progress for each region.",
+    "Statusarna nedan visar medarbetarens skanningsstatus för varje region.",
   ],
-  taskFilterHelp: [
-    "Statuses below show the overall progress of each shared task.",
-    "Statusarna nedan visar den samlade statusen för varje gemensam uppgift.",
+  regionFilterHelp: [
+    "Overall status is finished when every assigned employee has finished scanning.",
+    "Den samlade statusen är klar när alla tilldelade medarbetare är färdiga med skanningen.",
   ],
   clearFilters: ["Clear filters", "Rensa filter"],
   backOverview: ["Back to overview", "Tillbaka till översikten"],
@@ -75,7 +76,10 @@ const dictionary = {
   simulated: ["SIMULATED", "SIMULERAT"],
   insidePremises: ["Inside premises", "Inom området"],
   outsidePremises: ["Outside premises", "Utanför området"],
-  gateInside: ["At the Torsvik terminal", "Vid Torsviks terminal"],
+  gateInside: [
+    "At the Jönköping shipping station",
+    "Vid utlastningsstationen i Jönköping",
+  ],
   gateOutside: ["Away from the company premises", "Utanför företagets område"],
   gateHelp: [
     "Employees can sign in only when “Inside premises” is selected. Managers can sign in from anywhere.",
@@ -95,10 +99,10 @@ const dictionary = {
     "Inloggningar, utloggningar och arbetet under varje pass.",
   ],
   attendance: ["Attendance", "Närvaro"],
-  employeeActivity: ["Task activity", "Uppgiftsaktivitet"],
+  employeeActivity: ["Region activity", "Regionaktivitet"],
   blockedAttempts: ["Blocked sign-ins", "Blockerade inloggningar"],
   history: ["History", "Historik"],
-  currentTasks: ["Current tasks", "Aktuella uppgifter"],
+  currentRegions: ["Assigned regions", "Tilldelade regioner"],
   signInTime: ["Sign-in", "Inloggning"],
   signOutTime: ["Sign-out", "Utloggning"],
   sessionDuration: ["Session duration", "Sessionens längd"],
@@ -128,30 +132,27 @@ const dictionary = {
   dateRange: ["Date range", "Datumintervall"],
   recordedSessions: ["Recorded sessions", "Registrerade sessioner"],
   closedSessionTime: ["Closed-session time", "Tid i avslutade sessioner"],
-  completedHistory: [
-    "Recorded task completions",
-    "Registrerade slutförda uppgifter",
-  ],
-  taskEvent: ["Activity", "Aktivitet"],
+  completedHistory: ["Finished scanning runs", "Avslutade skanningspass"],
+  regionEvent: ["Activity", "Aktivitet"],
   eventTime: ["Time", "Tid"],
   performedBy: ["Recorded by", "Registrerat av"],
   sessionDetails: ["Session details", "Sessionsdetaljer"],
-  sessionTasks: [
-    "Task activity during this session",
-    "Uppgiftsaktivitet under sessionen",
+  sessionRegions: [
+    "Region activity during this session",
+    "Regionaktivitet under sessionen",
   ],
-  sessionTasksHelp: [
-    "Recorded task events within this sign-in period. Historical examples are separate from today’s task list.",
-    "Registrerade uppgiftshändelser under denna inloggning. Historiska exempel är separata från dagens uppgiftslista.",
+  sessionRegionsHelp: [
+    "Scanning starts, completions and handover notes recorded during this station session.",
+    "Skanningsstarter, avslut och överlämningsanteckningar registrerade under detta stationspass.",
   ],
   noHistory: ["No records in this period", "Inga poster under perioden"],
   noHistoryHelp: [
     "Choose a wider date range or try an employee sign-in.",
     "Välj ett längre datumintervall eller prova en medarbetarinloggning.",
   ],
-  noSessionTasks: [
-    "No task activity was recorded during this session.",
-    "Ingen uppgiftsaktivitet registrerades under sessionen.",
+  noSessionRegions: [
+    "No region activity was recorded during this session.",
+    "Ingen regionaktivitet registrerades under denna session.",
   ],
   showMore: ["Show more", "Visa fler"],
   blockedReason: ["Reason", "Orsak"],
@@ -169,8 +170,8 @@ const dictionary = {
   viewHistory: ["View history", "Visa historik"],
   attendanceToday: ["sign-ins today", "inloggningar idag"],
   historySeedHelp: [
-    "Includes sample shifts and task events from the previous seven working days. New demo actions are recorded as you explore.",
-    "Inkluderar exempelpass och uppgiftshändelser från de sju senaste arbetsdagarna. Nya demohändelser registreras när du utforskar appen.",
+    "Sample station shifts and region scanning from the previous seven working days. New demo actions are recorded as you explore.",
+    "Exempel på stationspass och regionskanning från de sju senaste arbetsdagarna. Nya demohändelser registreras när du utforskar appen.",
   ],
   viewRecord: ["View session", "Visa session"],
   sessionLogoutSaved: [
@@ -179,10 +180,10 @@ const dictionary = {
   ],
   ongoing: ["Ongoing", "Pågående"],
   historyDateLabel: ["Date", "Datum"],
-  brand: ["LOGISTICS", "LOGISTIK"],
-  operations: ["Operations", "Drift"],
+  brand: ["JÖNKÖPING STATION", "JÖNKÖPINGSSTATIONEN"],
+  operations: ["Regional shipping", "Regional utlastning"],
   overview: ["Overview", "Översikt"],
-  tasks: ["Tasks", "Uppgifter"],
+  regions: ["Regions", "Regioner"],
   team: ["Team", "Medarbetare"],
   settings: ["Demo settings", "Demoinställningar"],
   workspace: ["WORKSPACE", "ARBETSPLATS"],
@@ -197,160 +198,106 @@ const dictionary = {
   menu: ["Open menu", "Öppna meny"],
   welcome: ["Good to have you here,", "Välkommen,"],
   overviewSub: [
-    "A clear view of your team and the road ahead.",
-    "En tydlig överblick över teamet och dagens uppdrag.",
+    "Follow regional shipping at the Jönköping station.",
+    "Följ den regionala utlastningen vid stationen i Jönköping.",
   ],
-  newTask: ["Create task", "Skapa uppgift"],
-  allTasks: ["All tasks", "Alla uppgifter"],
-  activeTasks: ["Active tasks", "Aktiva uppgifter"],
+  allRegions: ["Shipping regions", "Utlastningsregioner"],
+  activeRegions: ["Regions to finish", "Regioner att slutföra"],
   inProgress: ["In progress", "Pågående"],
-  open: ["Open", "Öppen"],
+  open: ["Not started", "Ej påbörjad"],
   progress: ["In progress", "Pågående"],
-  done: ["Done", "Klar"],
-  completed: ["Completed", "Slutförda"],
+  scanning: ["Scanning", "Skannar"],
+  done: ["Finished", "Klar"],
+  completed: ["Finished", "Klara"],
   availableTeam: ["Team members", "Medarbetare"],
   acrossTeam: ["Across your team", "I hela teamet"],
-  needAttention: ["overdue", "försenade"],
-  overdueLabel: ["overdue", "försenad"],
   sessionOnly: ["Session only", "Endast denna session"],
-  noOverdue: ["Everything on schedule", "Allt enligt plan"],
-  onTheRoad: ["Work is moving forward", "Arbetet går framåt"],
-  readyPickup: ["ready to pick up", "redo att påbörja"],
-  ofTotal: ["of all tasks", "av alla uppgifter"],
-  activeMembers: ["Ready for the next assignment", "Redo för nästa uppdrag"],
-  taskOverview: ["Task overview", "Uppgiftsöversikt"],
-  taskSub: [
-    "Keep every delivery moving, from pickup to handover.",
-    "Håll varje leverans i rörelse, från hämtning till överlämning.",
+  onTheRoad: ["Regional processing is under way", "Regionhantering pågår"],
+  ofTotal: ["of all regions", "av alla regioner"],
+  activeMembers: ["Employees in this department", "Medarbetare på avdelningen"],
+  regionOverview: ["Region overview", "Regionöversikt"],
+  regionSub: [
+    "Five regions. One station. A clear view of every assignment.",
+    "Fem regioner. En station. Tydlig överblick över varje tilldelning.",
   ],
   viewAll: ["View all", "Visa alla"],
-  search: [
-    "Search tasks, routes, or references…",
-    "Sök uppgifter, rutter eller referenser…",
-  ],
+  search: ["Search regions or area codes…", "Sök regioner eller områdeskoder…"],
   allStatuses: ["All statuses", "Alla statusar"],
   allEmployees: ["All employees", "Alla medarbetare"],
-  allPriorities: ["All priorities", "Alla prioriteter"],
   unassigned: ["Unassigned", "Ej tilldelad"],
-  task: ["Task", "Uppgift"],
+  region: ["Region", "Region"],
   status: ["Status", "Status"],
   assignee: ["Assigned to", "Tilldelad"],
-  priority: ["Priority", "Prioritet"],
   due: ["Due", "Deadline"],
-  high: ["High", "Hög"],
-  normal: ["Normal", "Normal"],
-  low: ["Low", "Låg"],
   showing: ["Showing", "Visar"],
   of: ["of", "av"],
   localSaved: ["Saved in this browser", "Sparat i den här webbläsaren"],
-  hub: ["Your logistics hub", "Ert logistiknav"],
-  hubSub: ["Jönköping · Sweden", "Jönköping · Sverige"],
-  schematic: ["AREA OVERVIEW · ILLUSTRATION", "OMRÅDESÖVERSIKT · ILLUSTRATION"],
-  hubAddress: [
-    "Torsvik logistics area, Jönköping",
-    "Torsviks logistikområde, Jönköping",
+  hub: ["Jönköping station", "Jönköpingsstationen"],
+  hubSub: ["Bonway · Jönköping department", "Bonway · Avdelning Jönköping"],
+  schematic: [
+    "SHIPPING AREAS · SCHEMATIC",
+    "UTLASTNINGSOMRÅDEN · SCHEMATISK BILD",
   ],
-  localRoutes: ["Destinations", "Destinationer"],
-  unclaimed: ["Available tasks", "Lediga uppgifter"],
+  hubAddress: [
+    "Shipping to Göteborg, Falköping, Jönköping, Höglandet and Värnamo.",
+    "Utlastning till Göteborg, Falköping, Jönköping, Höglandet och Värnamo.",
+  ],
   workload: ["Team workload", "Arbetsbelastning"],
-  workloadSub: ["Active assignments per person", "Aktiva uppgifter per person"],
+  workloadSub: [
+    "Active region assignments per person",
+    "Aktiva regiontilldelningar per person",
+  ],
   active: ["active", "aktiva"],
   recentActivity: ["Recent activity", "Senaste aktivitet"],
   noActivity: [
     "No activity yet. Your next move starts here.",
     "Ingen aktivitet ännu. Nästa steg börjar här.",
   ],
-  activityCreated: ["created a task", "skapade en uppgift"],
-  activityAssigned: ["updated the assignment", "uppdaterade tilldelningen"],
-  activityProgress: ["started a task", "påbörjade en uppgift"],
-  activityDone: ["completed a task", "slutförde en uppgift"],
-  activityOpen: ["reopened a task", "öppnade en uppgift igen"],
-  activityClaimed: ["picked up a task", "tog en uppgift"],
-  activityNote: ["added a note", "lade till en anteckning"],
-  activityUpdated: ["updated a task", "uppdaterade en uppgift"],
+  activityAssigned: ["assigned a region", "tilldelade en region"],
+  activityProgress: ["started scanning", "startade skanningen"],
+  activityDone: ["finished scanning", "avslutade skanningen"],
+  activityOpen: ["reopened a region", "öppnade en region igen"],
+  activityNote: ["added a station note", "lade till en stationsanteckning"],
   activityEmployee: ["added a team member", "lade till en medarbetare"],
   today: ["Today", "Idag"],
   tomorrow: ["Tomorrow", "Imorgon"],
   yesterday: ["Yesterday", "Igår"],
   list: ["List view", "Listvy"],
   board: ["Board view", "Tavelvy"],
-  noTasks: ["No tasks here yet", "Inga uppgifter här ännu"],
-  noTasksSub: [
-    "Try a different filter or create a new task.",
-    "Prova ett annat filter eller skapa en ny uppgift.",
+  noRegions: ["No matching regions", "Inga matchande regioner"],
+  noRegionsSub: [
+    "Choose another status or employee.",
+    "Välj en annan status eller medarbetare.",
   ],
-  noMine: ["You’re all caught up", "Du är i fas"],
+  noMine: ["No regions waiting", "Inga väntande regioner"],
   noMineSub: [
-    "Check available tasks or wait for your next assignment.",
-    "Se lediga uppgifter eller invänta nästa uppdrag.",
-  ],
-  noAvailable: ["All tasks have an owner", "Alla uppgifter är tilldelade"],
-  noAvailableSub: [
-    "New unassigned tasks will appear here.",
-    "Nya lediga uppgifter visas här.",
+    "Your manager assigns your shipping regions. Finished regions are shown in the Finished tab.",
+    "Din arbetsledare tilldelar dina utlastningsregioner. Avslutade regioner visas under Klara.",
   ],
   teamSub: [
-    "The people who keep things moving.",
-    "Människorna som håller allt i rörelse.",
+    "The people handling regional shipping in Jönköping.",
+    "Medarbetarna som hanterar regional utlastning i Jönköping.",
   ],
   addEmployee: ["Add employee", "Lägg till medarbetare"],
   viewEmployee: ["View employee", "Visa medarbetare"],
-  viewTasks: ["View tasks", "Visa uppgifter"],
+  viewRegions: ["View regions", "Visa regioner"],
   backTeam: ["Back to team", "Tillbaka till teamet"],
-  assignedTasks: ["Assigned tasks", "Tilldelade uppgifter"],
-  employeeTasks: ["My tasks", "Mina uppgifter"],
-  myDay: ["My workday", "Min arbetsdag"],
+  assignedRegions: ["Assigned regions", "Tilldelade regioner"],
+  employeeRegions: ["My regions", "Mina regioner"],
+  myDay: ["My station", "Min station"],
   myDaySub: [
-    "Your assignments. Your next move. All in one place.",
-    "Dina uppgifter och nästa steg. Allt på ett ställe.",
+    "See your regions, start scanning and mark each one as done.",
+    "Se dina regioner, starta skanningen och markera varje region som klar.",
   ],
-  myAssigned: ["My assignments", "Mina uppdrag"],
-  available: ["Available to pick up", "Lediga att ta"],
-  pickUp: ["Pick up task", "Ta uppgiften"],
-  startTask: ["Start task", "Påbörja uppgift"],
+  myAssigned: ["My assigned regions", "Mina tilldelade regioner"],
   markDone: ["Mark as done", "Markera som klar"],
   viewDetails: ["View details", "Visa detaljer"],
-  title: ["Task title", "Uppgiftens titel"],
-  titlePlaceholder: [
-    "e.g. Deliver pallets to Huskvarna",
-    "t.ex. Leverera pallar till Huskvarna",
-  ],
   description: ["Instructions", "Instruktioner"],
-  descriptionPlaceholder: [
-    "What does the employee need to know?",
-    "Vad behöver medarbetaren veta?",
-  ],
-  pickup: ["Pickup / start location", "Hämtning / startplats"],
-  destination: ["Delivery / end location", "Leverans / slutplats"],
-  pickupPlaceholder: ["e.g. Torsvik terminal", "t.ex. Torsviks terminal"],
-  destinationPlaceholder: [
-    "e.g. Huskvarna distribution point",
-    "t.ex. Utlämningsställe i Huskvarna",
-  ],
-  date: ["Due date", "Slutdatum"],
-  time: ["Due time (Stockholm)", "Sluttid (Stockholm)"],
-  cargo: ["Cargo / reference", "Last / referens"],
-  cargoPlaceholder: [
-    "e.g. 6 EUR pallets · REF-2401",
-    "t.ex. 6 EUR-pallar · REF-2401",
-  ],
-  assignTo: ["Assign to", "Tilldela till"],
   save: ["Save changes", "Spara ändringar"],
   cancel: ["Cancel", "Avbryt"],
-  editTask: ["Edit task", "Redigera uppgift"],
-  deleteTask: ["Delete task", "Ta bort uppgift"],
-  deleteConfirm: ["Delete this task?", "Ta bort uppgiften?"],
-  deleteExplanation: [
-    "This removes the task and its notes from this demo.",
-    "Uppgiften och dess anteckningar tas bort från demon.",
-  ],
-  delete: ["Delete", "Ta bort"],
-  taskSaved: ["Task saved", "Uppgiften har sparats"],
-  taskDeleted: ["Task deleted", "Uppgiften har tagits bort"],
-  statusUpdated: ["Status updated", "Statusen har uppdaterats"],
-  claimed: [
-    "Task picked up. It’s now in progress.",
-    "Du har tagit uppgiften. Den är nu pågående.",
+  statusUpdated: [
+    "Scanning status updated",
+    "Skanningsstatusen har uppdaterats",
   ],
   name: ["Full name", "Fullständigt namn"],
   email: ["Email", "E-post"],
@@ -366,47 +313,44 @@ const dictionary = {
     "An account with this email already exists.",
     "Ett konto med denna e-post finns redan.",
   ],
-  notes: ["Notes & handover", "Anteckningar och överlämning"],
+  notes: ["Station notes & handover", "Stationsanteckningar och överlämning"],
   notePlaceholder: [
-    "Add an update for your team…",
-    "Lägg till en uppdatering till teamet…",
+    "Add a handover note for this region…",
+    "Lägg till en överlämningsanteckning för regionen…",
   ],
   addNote: ["Add note", "Lägg till anteckning"],
-  noNotes: [
-    "No notes yet. Keep your team in the loop.",
-    "Inga anteckningar ännu. Håll teamet uppdaterat.",
-  ],
+  noNotes: ["No station notes yet.", "Inga stationsanteckningar ännu."],
   noteSaved: ["Note added", "Anteckningen har lagts till"],
-  taskActivity: ["Task history", "Uppgiftshistorik"],
+  regionActivity: ["Region history", "Regionhistorik"],
   created: ["Created", "Skapad"],
   dueAt: ["Due", "Deadline"],
   updateStatus: ["Update status", "Uppdatera status"],
-  loginTitle: ["A smoother day starts here.", "En smidigare dag börjar här."],
+  loginTitle: ["Ready for your station?", "Redo för ditt pass?"],
   loginSub: [
-    "Choose a demo account to explore the workspace.",
-    "Välj ett demokonto för att utforska arbetsplatsen.",
+    "Choose a fictional demo account to explore the station workflow.",
+    "Välj ett fiktivt demokonto för att utforska arbetsflödet på stationen.",
   ],
   heroTitle: [
-    "Good people.<br>Goods in motion.<br><span>One clear view.</span>",
-    "Rätt människor.<br>Gods i rörelse.<br><span>Full överblick.</span>",
+    "Your station.<br>Your regions.<br><span>Ready to scan.</span>",
+    "Din station.<br>Dina regioner.<br><span>Redo att skanna.</span>",
   ],
   heroSub: [
-    "The everyday workspace for the team behind every delivery. Built around Jönköping.",
-    "Den dagliga arbetsplatsen för teamet bakom varje leverans. Med Jönköping i centrum.",
+    "A focused workspace for the Jönköping shipping team. Region assignments, scanning progress and shift history in one place.",
+    "En samlad arbetsplats för utlastningsteamet i Jönköping. Regiontilldelning, skanningsstatus och passhistorik på ett ställe.",
   ],
   heroFooter: [
-    "Rooted in Jönköping. Ready for the day ahead.",
-    "Med rötterna i Jönköping. Redo för nästa uppdrag.",
+    "Jönköping station · Five shipping regions",
+    "Jönköpingsstationen · Fem utlastningsregioner",
   ],
   orSignIn: ["OR SIGN IN WITH EMAIL", "ELLER LOGGA IN MED E-POST"],
   signIn: ["Sign in", "Logga in"],
   demoNoteTitle: [
-    "A working demo, made to explore.",
-    "En fungerande demo att utforska.",
+    "A concept demo for the Jönköping team.",
+    "En konceptdemo för Jönköpingsteamet.",
   ],
   demoNote: [
-    "Changes stay in this browser. Accounts are simulated, with no secure authentication or shared server. Use fictional data only.",
-    "Ändringar sparas i den här webbläsaren. Kontona är simulerade, utan säker inloggning eller gemensam server. Använd bara fiktiva uppgifter.",
+    "Fictional employees and activity. Changes stay in this browser. Sign-in and premises checks are simulated.",
+    "Fiktiva medarbetare och händelser. Ändringar sparas i denna webbläsare. Inloggning och områdeskontroll är simulerade.",
   ],
   defaultPassword: ["All sample accounts use", "Alla exempelkonton använder"],
   loginError: [
@@ -430,14 +374,14 @@ const dictionary = {
   ],
   resetTitle: ["Reset demo data", "Återställ demodata"],
   resetHelp: [
-    "Restore the sample team and tasks. This removes your demo changes.",
-    "Återställ exempelteamet och uppgifterna. Dina demoändringar tas bort.",
+    "Restore the five regions, demo assignments, sample employees and station history.",
+    "Återställ de fem regionerna, demotilldelningarna, exempelmedarbetarna och stationshistoriken.",
   ],
   reset: ["Reset demo", "Återställ demo"],
   resetConfirm: ["Start fresh?", "Börja om?"],
   resetExplanation: [
-    "All tasks, employees and notes in this browser will be replaced with the original demo data.",
-    "Alla uppgifter, medarbetare och anteckningar i den här webbläsaren ersätts med ursprungliga demodata.",
+    "Your demo assignments, station notes and history will be replaced with fresh Bonway sample data.",
+    "Dina demotilldelningar, stationsanteckningar och historik ersätts med nya Bonway-exempeldata.",
   ],
   resetDone: [
     "Demo reset. Ready for a fresh start.",
@@ -445,8 +389,8 @@ const dictionary = {
   ],
   storageTitle: ["Browser storage", "Webbläsarlagring"],
   storageHelp: [
-    "Accounts and tasks are shared between tabs in this browser only. Other devices have their own demo data.",
-    "Konton och uppgifter delas bara mellan flikar i den här webbläsaren. Andra enheter har egna demodata.",
+    "Region assignments, scanning status and history are shared between tabs in this browser only.",
+    "Regiontilldelningar, skanningsstatus och historik delas bara mellan flikar i denna webbläsare.",
   ],
   storageError: [
     "Browser storage is unavailable or full. Changes are kept only until this page reloads.",
@@ -457,28 +401,27 @@ const dictionary = {
     "Sparade demodata kunde inte läsas. En ny demo har laddats.",
   ],
   footer: [
-    "Vättern Logistics · Fictional company, real workflows.",
-    "Vättern Logistik · Fiktivt företag, verkliga arbetsflöden.",
+    "Bonway · Jönköping department concept demo.",
+    "Bonway · Konceptdemo för avdelning Jönköping.",
   ],
   demoOnly: ["Demo only", "Endast demo"],
   doneMessage: [
-    "Nice work. Another delivery taken care of.",
-    "Bra jobbat. Ännu en leverans avklarad.",
+    "Region finished. Thank you for your work.",
+    "Regionen är klar. Tack för ditt arbete.",
   ],
   allDone: ["completed", "slutförda"],
   noEmployees: ["No employees yet", "Inga medarbetare ännu"],
   phoneMissing: ["Phone not provided", "Telefon saknas"],
   permissionsChanged: [
-    "This task has changed. Please open it again.",
-    "Uppgiften har ändrats. Öppna den igen.",
+    "Your region assignments have changed. Please open the region again.",
+    "Dina regiontilldelningar har ändrats. Öppna regionen igen.",
   ],
-  openTask: ["Open task", "Öppna uppgift"],
-  taskCount: ["tasks", "uppgifter"],
+  openRegion: ["Open region", "Öppna region"],
+  regionCount: ["regions", "regioner"],
   requiredFields: [
     "Please complete the required fields.",
     "Fyll i de obligatoriska fälten.",
   ],
-  reopen: ["Reopen task", "Öppna uppgiften igen"],
   showPassword: [
     "All sample logins: Demo2026!",
     "Alla exempelinloggningar: Demo2026!",
@@ -486,6 +429,19 @@ const dictionary = {
   localTime: ["All times in Stockholm", "Alla tider avser Stockholm"],
   route: ["Route", "Rutt"],
   employeeOverview: ["Employee overview", "Medarbetaröversikt"],
+  stationName: ["Jönköping shipping station", "Utlastningsstation Jönköping"],
+  stationOperator: ["Station operator", "Terminalmedarbetare"],
+  startScanning: ["Start scanning", "Starta skanning"],
+  reopenRegion: ["Reopen region", "Öppna regionen igen"],
+  scanStarted: ["Scanning started", "Skanning startad"],
+  scanFinished: ["Finished at", "Klar klockan"],
+  finishedShift: ["Scanning work completed", "Skanningsarbetet är klart"],
+  readyStart: ["Ready to start scanning", "Redo att börja skanna"],
+  assignmentRemoveHelp: [
+    "Uncheck a region to remove it from this employee. Other employees’ assignments and progress are kept.",
+    "Avmarkera en region för att ta bort den från medarbetaren. Övriga medarbetares tilldelningar och status behålls.",
+  ],
+  saveAssignments: ["Save assignments", "Spara tilldelningar"],
 };
 let storageFailure = false,
   invalidStored = false;
@@ -540,7 +496,7 @@ function seed() {
     {
       id: "manager",
       name: "Sofia Lindberg",
-      email: "sofia@vattern.demo",
+      email: "sofia@bonway.demo",
       password: "Demo2026!",
       role: "manager",
       job: "manager",
@@ -550,305 +506,109 @@ function seed() {
     {
       id: "emp-1",
       name: "Erik Andersson",
-      email: "erik@vattern.demo",
+      email: "erik@bonway.demo",
       password: "Demo2026!",
       role: "employee",
-      job: "driver",
+      job: "stationOperator",
       phone: "+46 70 555 01 02",
       color: "blue",
     },
     {
       id: "emp-2",
       name: "Lina Karlsson",
-      email: "lina@vattern.demo",
+      email: "lina@bonway.demo",
       password: "Demo2026!",
       role: "employee",
-      job: "warehouse",
+      job: "stationOperator",
       phone: "+46 70 555 01 03",
       color: "",
     },
     {
       id: "emp-3",
       name: "Amir Nilsson",
-      email: "amir@vattern.demo",
+      email: "amir@bonway.demo",
       password: "Demo2026!",
       role: "employee",
-      job: "driver",
+      job: "stationOperator",
       phone: "+46 70 555 01 04",
       color: "purple",
     },
   ];
+  const now = Date.now(),
+    ago = (n) => new Date(now - n * 60000).toISOString();
+  const assignment = (employeeId, status, start = null, finish = null) => ({
+    employeeId,
+    status,
+    startedAt: start,
+    completedAt: finish,
+  });
   const raw = [
     [
-      "Deliver pallets to Huskvarna",
-      "Leverera pallar till Huskvarna",
-      "Load 6 EUR pallets at the Torsvik terminal. Confirm the pallet count with the receiving team before unloading.",
-      "Lasta 6 EUR-pallar vid Torsviks terminal. Bekräfta antalet pallar med mottagaren före lossning.",
-      "Torsvik terminal",
-      "Huskvarna distribution point",
-      "Huskvarna utlämningsställe",
-      "6 EUR pallets · VT-2401",
-      "6 EUR-pallar · VT-2401",
-      "emp-1",
-      "progress",
-      "high",
-      0,
-      "14:30",
+      "region-goteborg",
+      "Göteborg",
+      "GBG",
+      [assignment("emp-1", "progress", ago(32))],
     ],
     [
-      "Prepare the Nässjö outbound shipment",
-      "Förbered avgående gods till Nässjö",
-      "Pick and scan 18 cartons. Wrap the outbound pallet and attach the shipping documents at bay 3.",
-      "Plocka och skanna 18 kartonger. Plasta den avgående pallen och fäst frakthandlingarna vid port 3.",
-      "Torsvik warehouse",
-      "Torsvik · Loading bay 3",
-      "Torsvik · Lastport 3",
-      "18 cartons · VT-2402",
-      "18 kartonger · VT-2402",
-      "emp-2",
-      "progress",
-      "normal",
-      0,
-      "15:00",
+      "region-falkoping",
+      "Falköping",
+      "FKP",
+      [assignment("emp-2", "done", ago(105), ago(28))],
     ],
-    [
-      "Collect returns from Jönköping city",
-      "Hämta returer i Jönköpings centrum",
-      "Collect 4 return crates from the city delivery point. Check the return labels and bring them to the terminal.",
-      "Hämta 4 returlådor vid utlämningsstället i centrum. Kontrollera returetiketter och kör dem till terminalen.",
-      "Jönköping city depot",
-      "Torsvik terminal",
-      "Torsviks terminal",
-      "4 return crates · VT-2403",
-      "4 returlådor · VT-2403",
-      "emp-3",
-      "open",
-      "high",
-      -1,
-      "16:00",
-    ],
-    [
-      "Morning delivery to Vaggeryd",
-      "Morgonleverans till Vaggeryd",
-      "Deliver the mixed pallet shipment to the Vaggeryd customer depot. Call the receiving contact on arrival.",
-      "Leverera pallgodset till kunddepån i Vaggeryd. Ring mottagaren vid ankomst.",
-      "Torsvik terminal",
-      "Vaggeryd customer depot",
-      "Vaggeryds kunddepå",
-      "3 pallets · VT-2404",
-      "3 pallar · VT-2404",
-      "emp-1",
-      "open",
-      "normal",
-      1,
-      "09:00",
-    ],
-    [
-      "Count stock in aisle B",
-      "Inventera lagret i gång B",
-      "Count pallet spaces B01–B12 and note any discrepancies. Leave the aisle clear for the afternoon shift.",
-      "Räkna pallplatser B01–B12 och anteckna eventuella avvikelser. Lämna gången fri inför eftermiddagsskiftet.",
-      "Torsvik warehouse",
-      "Torsvik · Aisle B",
-      "Torsvik · Gång B",
-      "12 pallet spaces · VT-2405",
-      "12 pallplatser · VT-2405",
-      "emp-2",
-      "open",
-      "low",
-      1,
-      "11:00",
-    ],
-    [
-      "Express parcel run to Bankeryd",
-      "Expressleverans till Bankeryd",
-      "Pick up the express shipment and deliver it to the Bankeryd service point. Record the handover in the task notes.",
-      "Hämta expressförsändelsen och leverera till servicestället i Bankeryd. Anteckna överlämningen i uppgiften.",
-      "Jönköping city depot",
-      "Bankeryd service point",
-      "Bankeryds serviceställe",
-      "8 parcels · VT-2406",
-      "8 paket · VT-2406",
-      "",
-      "open",
-      "high",
-      0,
-      "16:30",
-    ],
-    [
-      "Unload incoming freight from Göteborg",
-      "Lossa inkommande gods från Göteborg",
-      "Receive the inbound trailer at bay 2. Check for visible damage, scan the pallets and move them to staging.",
-      "Ta emot den inkommande trailern vid port 2. Kontrollera synliga skador, skanna pallarna och flytta dem till uppställningsytan.",
-      "Torsvik · Loading bay 2",
-      "Torsvik staging area",
-      "Torsviks uppställningsyta",
-      "12 pallets · VT-2407",
-      "12 pallar · VT-2407",
-      "",
-      "open",
-      "normal",
-      1,
-      "08:00",
-    ],
-    [
-      "Deliver spare parts to Nässjö",
-      "Leverera reservdelar till Nässjö",
-      "Deliver 2 sealed crates to the Nässjö workshop reception. Obtain a delivery confirmation.",
-      "Leverera 2 förseglade lådor till verkstadsreceptionen i Nässjö. Be om en leveransbekräftelse.",
-      "Torsvik terminal",
-      "Nässjö workshop",
-      "Nässjö verkstad",
-      "2 crates · VT-2408",
-      "2 lådor · VT-2408",
-      "emp-3",
-      "progress",
-      "normal",
-      0,
-      "17:00",
-    ],
-    [
-      "Complete the daily vehicle check",
-      "Utför daglig fordonskontroll",
-      "Check tyres, lights and loading equipment before the first route. Report any issue in the task notes.",
-      "Kontrollera däck, belysning och lastutrustning före första rutten. Rapportera eventuella problem i anteckningarna.",
-      "Torsvik vehicle yard",
-      "Torsvik vehicle yard",
-      "Torsviks fordonsgård",
-      "Vehicle SE-104",
-      "Fordon SE-104",
-      "emp-1",
-      "done",
-      "normal",
-      0,
-      "07:00",
-    ],
-    [
-      "Receive the morning goods at Torsvik",
-      "Ta emot morgonens gods i Torsvik",
-      "Verify the incoming shipment against the packing list. Goods are sorted and ready for onward distribution.",
-      "Kontrollera det inkommande godset mot packlistan. Godset är sorterat och klart för vidare distribution.",
-      "Torsvik · Loading bay 1",
-      "Torsvik warehouse",
-      "Torsviks lager",
-      "24 cartons · VT-2410",
-      "24 kartonger · VT-2410",
-      "emp-2",
-      "done",
-      "normal",
-      0,
-      "08:30",
-    ],
-    [
-      "Afternoon delivery to Habo",
-      "Eftermiddagsleverans till Habo",
-      "Deliver retail supplies to the Habo receiving point. Use the rear loading entrance.",
-      "Leverera butiksmaterial till mottagningsstället i Habo. Använd lastintaget på baksidan.",
-      "Torsvik terminal",
-      "Habo receiving point",
-      "Habo mottagningsställe",
-      "5 cartons · VT-2411",
-      "5 kartonger · VT-2411",
-      "emp-3",
-      "open",
-      "low",
-      1,
-      "14:00",
-    ],
-    [
-      "Sort and label recyclable packaging",
-      "Sortera och märk återvinningsemballage",
-      "Separate cardboard and reusable wrapping in the returns area. Label the reusable pallet stacks.",
-      "Separera kartong och återanvändbart emballage i returområdet. Märk staplarna med återanvändbara pallar.",
-      "Torsvik returns area",
-      "Torsvik recycling point",
-      "Torsviks återvinningsplats",
-      "Returns area · VT-2412",
-      "Returområde · VT-2412",
-      "",
-      "open",
-      "low",
-      2,
-      "12:00",
-    ],
+    ["region-jonkoping", "Jönköping", "JKG", [assignment("emp-2", "open")]],
+    ["region-hoglandet", "Höglandet", "HGL", [assignment("emp-3", "open")]],
+    ["region-varnamo", "Värnamo", "VMO", []],
   ];
-  const now = Date.now();
-  const tasks = raw.map((r, i) => ({
-    id: "task-" + (i + 1),
-    ref: "VT-" + (2401 + i),
-    title: pair(r[0], r[1]),
-    description: pair(r[2], r[3]),
-    pickup: pair(
-      r[4],
-      r[4]
-        .replace("warehouse", "lager")
-        .replace("terminal", "terminal")
-        .replace("Jönköping city depot", "Jönköpings stadsdepå")
-        .replace("vehicle yard", "fordonsgård")
-        .replace("Loading bay", "Lastport")
-        .replace("returns area", "returområde"),
+  const regions = raw.map(([id, name, code, assignments]) => ({
+    id,
+    name,
+    title: name,
+    code,
+    ref: "BW-" + code,
+    description: pair(
+      `Process the shipments for ${name} at the Jönköping shipping station. Start scanning when you begin and mark the region as done when your work is finished.`,
+      `Hantera försändelserna till ${name} vid utlastningsstationen i Jönköping. Starta skanningen när du börjar och markera regionen som klar när ditt arbete är färdigt.`,
     ),
-    destination: pair(r[5], r[6]),
-    cargo: pair(r[7], r[8]),
-    assignments: r[9] ? [{ employeeId: r[9], status: r[10] }] : [],
-    status: r[10],
-    priority: r[11],
-    dueDate: day(r[12]),
-    dueTime: r[13],
-    createdAt: new Date(now - 86400000 + i * 60000).toISOString(),
+    assignments,
+    status: assignments.length ? assignments[0].status : "open",
     notes: [],
   }));
-  tasks[0].assignments.push({ employeeId: "emp-3", status: "open" });
-  tasks[1].assignments.push({ employeeId: "emp-1", status: "done" });
-  tasks[8].notes = [
-    {
-      id: "note-seed",
-      text: pair(
-        "Vehicle check complete. No issues found.",
-        "Fordonskontroll klar. Inga problem upptäckta.",
-      ),
-      userId: "emp-1",
-      at: new Date(now - 120 * 60000).toISOString(),
-    },
-  ];
   const activity = [
     {
-      id: "a1",
-      taskId: "task-1",
-      kind: "activityProgress",
-      userId: "emp-1",
-      at: new Date(now - 12 * 60000).toISOString(),
-    },
-    {
-      id: "a2",
-      taskId: "task-10",
+      id: "seed-a1",
+      regionId: "region-falkoping",
       kind: "activityDone",
       userId: "emp-2",
-      at: new Date(now - 28 * 60000).toISOString(),
+      targetId: "emp-2",
+      at: ago(28),
     },
     {
-      id: "a3",
-      taskId: "task-8",
+      id: "seed-a2",
+      regionId: "region-goteborg",
       kind: "activityProgress",
-      userId: "emp-3",
-      at: new Date(now - 43 * 60000).toISOString(),
+      userId: "emp-1",
+      targetId: "emp-1",
+      at: ago(32),
     },
     {
-      id: "a4",
-      taskId: "task-6",
-      kind: "activityCreated",
+      id: "seed-a3",
+      regionId: "region-hoglandet",
+      kind: "activityAssigned",
       userId: "manager",
-      at: new Date(now - 65 * 60000).toISOString(),
+      targetId: "emp-3",
+      at: ago(55),
     },
   ];
   return {
-    version: 3,
+    version: 1,
+    concept: "bonway-station",
     people,
-    tasks,
+    regions,
     activity,
-    ...makeDemoHistory(people, tasks),
+    ...makeDemoHistory(people, regions),
   };
 }
+
 function stockholmTimestamp(date, time) {
   const offset =
     new Intl.DateTimeFormat("en-GB", {
@@ -860,12 +620,12 @@ function stockholmTimestamp(date, time) {
       .value.replace("GMT", "") || "+00:00";
   return new Date(`${date}T${time}:00${offset}`).toISOString();
 }
-function makeDemoHistory(people, tasks) {
+function makeDemoHistory(people, regions) {
   const attendance = [],
     accessAttempts = [],
     employeeEvents = [],
-    staff = people.filter((p) => p.role === "employee");
-  const workdays = [];
+    staff = people.filter((p) => p.role === "employee"),
+    workdays = [];
   for (let offset = 1; workdays.length < 7; offset++) {
     const date = day(-offset),
       weekday = new Date(date + "T12:00:00Z").getUTCDay();
@@ -873,14 +633,11 @@ function makeDemoHistory(people, tasks) {
   }
   workdays.forEach((date, d) =>
     staff.forEach((p, i) => {
-      const recordId = `sample-session-${date}-${p.id}`;
-      const loginAt = stockholmTimestamp(
-          date,
-          ["07:02", "06:55", "07:14"][i % 3],
-        ),
+      const sessionId = `sample-session-${date}-${p.id}`,
+        loginAt = stockholmTimestamp(date, ["07:02", "06:55", "07:14"][i % 3]),
         logoutAt = stockholmTimestamp(date, ["15:48", "15:35", "16:08"][i % 3]);
       attendance.push({
-        id: recordId,
+        id: sessionId,
         employeeId: p.id,
         loginAt,
         logoutAt,
@@ -888,13 +645,8 @@ function makeDemoHistory(people, tasks) {
         sample: true,
         endReason: "manual",
       });
-      const related = tasks.filter((x) =>
-        x.assignments?.some((a) => a.employeeId === p.id),
-      );
       [0, 1].forEach((n) => {
-        const task = related[(d + n) % Math.max(1, related.length)];
-        if (!task) return;
-        const ref = `H-${date.replaceAll("-", "")}-${i + 1}${n + 1}`;
+        const region = regions[(d + i + n) % regions.length];
         for (const [kind, time] of [
           ["activityProgress", n ? "12:30" : "08:05"],
           ["activityDone", n ? "14:40" : "10:20"],
@@ -904,19 +656,19 @@ function makeDemoHistory(people, tasks) {
             employeeId: p.id,
             actorId: p.id,
             kind,
-            taskId: "",
-            taskTitle: task.title,
-            taskRef: ref,
+            regionId: region.id,
+            regionTitle: region.title,
+            regionRef: region.ref,
             at: stockholmTimestamp(date, time),
             sample: true,
-            sessionId: recordId,
+            sessionId,
           });
       });
     }),
   );
   if (staff.length)
     accessAttempts.push({
-      id: "sample-access-blocked",
+      id: "sample-blocked",
       employeeId: staff[staff.length - 1].id,
       at: stockholmTimestamp(workdays[0], "06:42"),
       reason: "outside",
@@ -924,9 +676,18 @@ function makeDemoHistory(people, tasks) {
     });
   return { attendance, accessAttempts, employeeEvents };
 }
+
 function validState(s) {
+  const catalogue = [
+    "region-goteborg",
+    "region-falkoping",
+    "region-jonkoping",
+    "region-hoglandet",
+    "region-varnamo",
+  ];
   return (
-    s?.version === 3 &&
+    s?.version === 1 &&
+    s.concept === "bonway-station" &&
     Array.isArray(s.people) &&
     s.people.some((p) => p.id === "manager" && p.role === "manager") &&
     s.people.every(
@@ -937,23 +698,28 @@ function validState(s) {
         typeof p.password === "string" &&
         ["manager", "employee"].includes(p.role),
     ) &&
-    Array.isArray(s.tasks) &&
-    s.tasks.every(
-      (x) =>
-        typeof x.id === "string" &&
-        Array.isArray(x.assignments) &&
-        new Set(x.assignments.map((a) => a.employeeId)).size ===
-          x.assignments.length &&
-        x.assignments.every(
+    Array.isArray(s.regions) &&
+    s.regions.length === 5 &&
+    catalogue.every((id) => s.regions.some((r) => r.id === id)) &&
+    s.regions.every(
+      (r) =>
+        typeof r.title === "string" &&
+        typeof r.code === "string" &&
+        Array.isArray(r.notes) &&
+        Array.isArray(r.assignments) &&
+        new Set(r.assignments.map((a) => a.employeeId)).size ===
+          r.assignments.length &&
+        r.assignments.every(
           (a) =>
             s.people.some(
               (p) => p.id === a.employeeId && p.role === "employee",
-            ) && ["open", "progress", "done"].includes(a.status),
-        ) &&
-        ["open", "progress", "done"].includes(x.status) &&
-        ["low", "normal", "high"].includes(x.priority) &&
-        typeof x.dueDate === "string" &&
-        Array.isArray(x.notes),
+            ) &&
+            ["open", "progress", "done"].includes(a.status) &&
+            (a.startedAt === null ||
+              Number.isFinite(Date.parse(a.startedAt))) &&
+            (a.completedAt === null ||
+              Number.isFinite(Date.parse(a.completedAt))),
+        ),
     ) &&
     Array.isArray(s.activity) &&
     Array.isArray(s.attendance) &&
@@ -979,13 +745,14 @@ function validState(s) {
     )
   );
 }
+
 function loadState() {
   try {
     const raw = readStorage(KEY);
     if (raw) {
       const s = migrateState(JSON.parse(raw));
       if (validState(s)) {
-        for (const x of s.tasks) refreshTaskStatus(x);
+        for (const x of s.regions) refreshRegionStatus(x);
         return s;
       }
       invalidStored = true;
@@ -996,57 +763,67 @@ function loadState() {
   return seed();
 }
 function migrateState(data) {
-  if (data?.version === 1 && Array.isArray(data.tasks)) {
-    for (const x of data.tasks) {
-      x.assignments = x.assignee
-        ? [{ employeeId: x.assignee, status: x.status }]
-        : [];
-      delete x.assignee;
-    }
-    data.version = 2;
-  }
-  if (
-    data?.version === 2 &&
-    Array.isArray(data.people) &&
-    Array.isArray(data.tasks)
-  ) {
-    Object.assign(data, makeDemoHistory(data.people, data.tasks));
-    data.version = 3;
-  }
   return data;
 }
-function assignmentFor(task, employeeId = session) {
-  return task.assignments.find((a) => a.employeeId === employeeId);
+
+function assignmentFor(region, employeeId = session) {
+  return region.assignments.find((a) => a.employeeId === employeeId);
 }
-function tasksFor(employeeId) {
-  return state.tasks
-    .filter((x) => assignmentFor(x, employeeId))
-    .map((x) => ({ ...x, status: assignmentFor(x, employeeId).status }));
+function regionsFor(employeeId) {
+  return state.regions
+    .filter((r) => assignmentFor(r, employeeId))
+    .map((r) => ({
+      ...r,
+      status: assignmentFor(r, employeeId).status,
+      startedAt: assignmentFor(r, employeeId).startedAt,
+      completedAt: assignmentFor(r, employeeId).completedAt,
+    }));
 }
-function availableTasks() {
-  return state.tasks.filter((x) => x.assignments.length === 0);
+
+function unassignedRegions() {
+  return state.regions.filter((x) => x.assignments.length === 0);
 }
-function refreshTaskStatus(task) {
-  const a = task.assignments;
-  task.status =
+function refreshRegionStatus(region) {
+  const a = region.assignments;
+  region.status =
     !a.length || a.every((x) => x.status === "open")
       ? "open"
       : a.every((x) => x.status === "done")
         ? "done"
         : "progress";
 }
-function assignTaskToEmployee(taskId, targetId) {
+function assignRegionToEmployee(regionId, targetId) {
   if (!isManager()) return false;
-  const x = getTask(taskId);
+  const region = getRegion(regionId);
   if (
-    !x ||
+    !region ||
     !employees().some((p) => p.id === targetId) ||
-    assignmentFor(x, targetId)
+    assignmentFor(region, targetId)
   )
     return false;
-  x.assignments.push({ employeeId: targetId, status: "open" });
-  refreshTaskStatus(x);
-  addActivity("activityAssigned", taskId, { targetId });
+  region.assignments.push({
+    employeeId: targetId,
+    status: "open",
+    startedAt: null,
+    completedAt: null,
+  });
+  refreshRegionStatus(region);
+  addActivity("activityAssigned", regionId, { targetId });
+  return true;
+}
+function setEmployeeRegions(targetId, ids) {
+  if (!isManager() || !employees().some((p) => p.id === targetId)) return false;
+  const selected = new Set(ids.filter((id) => getRegion(id)));
+  for (const region of state.regions) {
+    if (assignmentFor(region, targetId) && !selected.has(region.id)) {
+      region.assignments = region.assignments.filter(
+        (a) => a.employeeId !== targetId,
+      );
+      addActivity("activityUnassigned", region.id, { targetId });
+    } else if (selected.has(region.id))
+      assignRegionToEmployee(region.id, targetId);
+    refreshRegionStatus(region);
+  }
   return true;
 }
 
@@ -1083,19 +860,19 @@ let premisesMode =
   historyFilters = { employee: "", range: "7" },
   historyType = "attendance",
   historyLimit = 20,
-  employeeManagerTab = "tasks";
+  employeeManagerTab = "regions";
 let state = loadState(),
   session = readSession(),
   page = "overview",
   employeeId = null,
-  filters = { search: "", status: "", assignee: "", priority: "" },
+  filters = { search: "", status: "", assignee: "" },
   view = "list",
   employeeTab = "mine",
   mobileOpen = false;
 const user = () => state.people.find((p) => p.id === session);
 const isManager = () => user()?.role === "manager";
 const employees = () => state.people.filter((p) => p.role === "employee");
-const getTask = (id) => state.tasks.find((x) => x.id === id);
+const getRegion = (id) => state.regions.find((x) => x.id === id);
 const uid = () =>
   globalThis.crypto?.randomUUID?.() ??
   "id-" + Date.now() + "-" + Math.random().toString(36).slice(2);
@@ -1119,8 +896,9 @@ function setStorage(k, v) {
 }
 save(true);
 const paths = {
+  scan: '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M7 7v10m4-10v10m3-10v10m3-10v10"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
-  tasks:
+  regions:
     '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10l1 1 2-2m2 2h2m-7 5 1 1 2-2m2 2h2"/>',
   team: '<circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v3"/>',
   settings:
@@ -1152,7 +930,7 @@ const paths = {
   refresh: '<path d="M20 8a9 9 0 1 0 1 6M20 3v6h-6"/>',
 };
 const icon = (n) =>
-  `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${paths[n] ?? paths.tasks}</svg>`;
+  `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${paths[n] ?? paths.regions}</svg>`;
 const avatar = (p, large = false) =>
   `<span class="avatar ${esc(p?.color ?? "")} ${large ? "large" : ""}" aria-hidden="true">${esc(
     (p?.name ?? "?")
@@ -1162,7 +940,7 @@ const avatar = (p, large = false) =>
       .join(""),
   )}</span>`;
 const brand = () =>
-  `<div class="brand"><span class="brand-mark">V</span><div>vättern<small>${t("brand")}</small></div></div>`;
+  `<div class="brand bonway-brand"><img src="assets/bonway-logo.png" alt="Bonway"><small>${t("brand")}</small></div>`;
 const langs = () =>
   `<div class="lang" role="group" aria-label="${t("language")}"><button data-action="lang" data-id="en" class="${lang === "en" ? "selected" : ""}" aria-pressed="${lang === "en"}">EN</button><button data-action="lang" data-id="sv" class="${lang === "sv" ? "selected" : ""}" aria-pressed="${lang === "sv"}">SV</button></div>`;
 const button = (label, action, ico = "", cls = "", id = "") =>
@@ -1176,24 +954,17 @@ function dateLabel(d) {
     month: "short",
   }).format(new Date(d + "T12:00:00Z"));
 }
-const overdue = (x) =>
-  x.status !== "done" &&
-  `${x.dueDate} ${x.dueTime || "23:59"}` < stockholmNow();
-const badge = (x) =>
-  `<span class="badge ${esc(x.status)}">${t(x.status)}</span>`;
-const priority = (x) =>
-  `<span class="priority ${esc(x.priority)}">${icon("flag")}${t(x.priority)}</span>`;
-const due = (x) =>
-  `<span class="due ${overdue(x) ? "overdue" : ""}">${dateLabel(x.dueDate)}<small>${esc(x.dueTime)}${overdue(x) ? " · " + t("overdueLabel") : ""}</small></span>`;
+const badge = (x, personal = false) =>
+  `<span class="badge ${esc(x.status)}">${t(personal && x.status === "progress" ? "scanning" : x.status)}</span>`;
 function person(id) {
   const p = state.people.find((p) => p.id === id);
   return p
     ? `<span class="person">${avatar(p)}${isManager() ? `<button data-action="employee" data-id="${esc(p.id)}">${esc(p.name.split(" ")[0])}</button>` : esc(p.name.split(" ")[0])}</span>`
     : `<span class="muted small">${t("unassigned")}</span>`;
 }
-function taskPeople(x) {
+function regionPeople(x) {
   return x.assignments.length
-    ? `<div class="task-people">${x.assignments.map((a) => person(a.employeeId)).join("")}</div>`
+    ? `<div class="region-people">${x.assignments.map((a) => person(a.employeeId)).join("")}</div>`
     : `<span class="muted small">${t("unassigned")}</span>`;
 }
 function assignmentProgress(x) {
@@ -1219,17 +990,17 @@ function activityRows(items) {
     items
       .map((a) => {
         const p = state.people.find((p) => p.id === a.userId);
-        const task = getTask(a.taskId);
-        return `<div class="activity-row"><span class="activity-icon">${icon(a.kind === "activityDone" ? "check" : a.kind === "activityNote" ? "note" : a.kind === "activityEmployee" ? "team" : "truck")}</span><div><p><strong>${esc(p?.name.split(" ")[0] ?? "")}</strong> ${t(a.kind)}${a.targetId && a.userId !== a.targetId ? ` · ${esc(state.people.find((p) => p.id === a.targetId)?.name ?? "")}` : ""}${task ? ` · <button class="task-title" data-action="detail" data-id="${esc(task.id)}" style="font-size:12px;font-weight:400">${esc(task.ref)}</button>` : ""}</p><small title="${esc(new Intl.DateTimeFormat(locale(), { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Stockholm" }).format(new Date(a.at)))}">${timeAgo(a.at)}</small></div></div>`;
+        const region = getRegion(a.regionId);
+        return `<div class="activity-row"><span class="activity-icon">${icon(a.kind === "activityDone" ? "check" : a.kind === "activityNote" ? "note" : a.kind === "activityEmployee" ? "team" : "truck")}</span><div><p><strong>${esc(p?.name.split(" ")[0] ?? "")}</strong> ${t(a.kind)}${a.targetId && a.userId !== a.targetId ? ` · ${esc(state.people.find((p) => p.id === a.targetId)?.name ?? "")}` : ""}${region ? ` · <button class="region-title" data-action="detail" data-id="${esc(region.id)}" style="font-size:12px;font-weight:400">${esc(region.ref)}</button>` : ""}</p><small title="${esc(new Intl.DateTimeFormat(locale(), { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Stockholm" }).format(new Date(a.at)))}">${timeAgo(a.at)}</small></div></div>`;
       })
       .join("") || `<div class="empty">${t("noActivity")}</div>`
   );
 }
-function addActivity(kind, taskId = "", extra = {}) {
+function addActivity(kind, regionId = "", extra = {}) {
   state.activity.unshift({
     id: uid(),
     kind,
-    taskId,
+    regionId,
     userId: session,
     at: new Date().toISOString(),
     ...extra,
@@ -1237,7 +1008,7 @@ function addActivity(kind, taskId = "", extra = {}) {
   state.activity = state.activity.slice(0, 250);
   const employeeId =
     extra.targetId || (user()?.role === "employee" ? session : "");
-  const x = getTask(taskId);
+  const x = getRegion(regionId);
   if (
     x &&
     employees().some((p) => p.id === employeeId) &&
@@ -1262,9 +1033,9 @@ function addActivity(kind, taskId = "", extra = {}) {
       employeeId,
       actorId: session,
       kind,
-      taskId,
-      taskTitle: structuredCloneText(x.title),
-      taskRef: x.ref,
+      regionId,
+      regionTitle: structuredCloneText(x.title),
+      regionRef: x.ref,
       at: state.activity[0].at,
       sample: false,
       sessionId: open?.id ?? null,
@@ -1275,10 +1046,11 @@ function structuredCloneText(value) {
   return typeof value === "object" && value !== null ? { ...value } : value;
 }
 function mapSvg() {
-  return `<svg viewBox="0 0 390 190" role="img" aria-label="${t("schematic")}"><rect width="390" height="190" fill="#eff3ef"/><path d="M225-10c-13 31-5 59 8 86s5 51-6 71-9 37-6 53h140V-10Z" fill="#d8e9eb"/><path d="M222-10c-13 31-5 59 8 86s5 51-6 71-9 37-6 53" fill="none" stroke="#c1dcdf" stroke-width="2"/><g fill="none" stroke="#fff" stroke-width="5"><path d="M12 46 180 54 208 88 182 160 62 183M85-5l32 75-2 70 50 53M-5 119l97-15 118 18M170-5l-12 61 39 37 17 62 60 29"/></g><g fill="none" stroke="#d4dcd5" stroke-width="1"><path d="M12 46 180 54 208 88 182 160 62 183M85-5l32 75-2 70 50 53M-5 119l97-15 118 18M170-5l-12 61 39 37 17 62 60 29"/></g><path d="M185 155 193 120 208 88 196 64 213 39" stroke="#5c8f77" stroke-width="3" fill="none" stroke-dasharray="5 4"/><circle cx="185" cy="155" r="10" fill="#326a58" stroke="white" stroke-width="3"/><circle cx="208" cy="88" r="6" fill="#326a58" stroke="white" stroke-width="2"/><circle cx="213" cy="39" r="6" fill="#326a58" stroke="white" stroke-width="2"/><g font-family="system-ui" font-size="10" fill="#6a7e80"><text x="231" y="93">JÖNKÖPING</text><text x="230" y="37">Huskvarna</text><text x="197" y="159">Torsvik</text><text x="277" y="56" fill="#8fb2b8" font-style="italic">Vättern</text><text x="69" y="70">Bankeryd</text><text x="126" y="183" font-size="9">E4</text></g></svg>`;
+  return `<svg viewBox="0 0 460 230" role="img" aria-label="${t("schematic")}"><rect width="460" height="230" fill="#f6f3f4"/><g stroke="#ddd4d7" stroke-width="1" fill="none"><path d="M0 45h460M0 100h460M0 155h460M0 210h460M60 0v230M130 0v230M200 0v230M270 0v230M340 0v230M410 0v230"/></g><g stroke="#b01f1f" stroke-width="2" stroke-dasharray="5 5" fill="none"><path d="M234 116 70 92M234 116 190 38M234 116 379 94M234 116 252 193"/></g><g fill="#b01f1f" stroke="white" stroke-width="3"><circle cx="70" cy="92" r="7"/><circle cx="190" cy="38" r="7"/><circle cx="379" cy="94" r="7"/><circle cx="252" cy="193" r="7"/><circle cx="234" cy="116" r="12"/></g><g font-family="system-ui" font-size="12" fill="#593b42"><text x="28" y="74">Göteborg</text><text x="158" y="23">Falköping</text><text x="343" y="78">Höglandet</text><text x="222" y="219">Värnamo</text><text x="247" y="139" font-weight="700">Jönköping</text></g></svg>`;
 }
+
 function login() {
-  return `<div class="login"><section class="login-hero">${brand()}<h1>${t("heroTitle")}</h1><p>${t("heroSub")}</p><div class="login-visual">${mapSvg()}</div><div class="hero-footer">${icon("pin")}${t("heroFooter")}</div></section><main class="login-content"><div class="login-top"><span class="demo-pill">${t("demo")}</span>${langs()}</div><h2>${t("loginTitle")}</h2><p>${t("loginSub")}</p>${premisesGate()}<div id="access-error" class="access-feedback" role="alert">${loginFeedback ? t("outsideDenied") : ""}</div><div class="login-accounts">${state.people.map((p) => `<button class="account-option" data-action="login-as" data-id="${esc(p.id)}">${avatar(p)}<span><strong>${esc(p.name)}</strong><small>${esc(p.email)}</small></span><span class="account-role">${t(p.role)}</span></button>`).join("")}</div><div class="divider">${t("orSignIn")}</div><form id="login-form" class="login-form"><div class="form-grid"><div class="field"><label for="login-email">${t("email")}</label><input type="email" id="login-email" name="email" autocomplete="username" required placeholder="sofia@vattern.demo"></div><div class="field"><label for="login-password">${t("password")}</label><input type="password" id="login-password" name="password" autocomplete="current-password" required placeholder="Demo2026!"></div></div><div id="login-error" class="error" role="alert"></div><button class="primary" type="submit">${t("signIn")}</button><p class="muted tiny" style="margin:12px 0 0">${t("defaultPassword")} <strong>Demo2026!</strong></p></form><div class="demo-notice"><strong>${t("demoNoteTitle")}</strong><br>${t("demoNote")}</div></main></div>`;
+  return `<div class="login"><section class="login-hero">${brand()}<h1>${t("heroTitle")}</h1><p>${t("heroSub")}</p><div class="login-visual">${mapSvg()}</div><div class="hero-footer">${icon("pin")}${t("heroFooter")}</div></section><main class="login-content"><div class="login-top"><span class="demo-pill">${t("demo")}</span>${langs()}</div><h2>${t("loginTitle")}</h2><p>${t("loginSub")}</p>${premisesGate()}<div id="access-error" class="access-feedback" role="alert">${loginFeedback ? t("outsideDenied") : ""}</div><div class="login-accounts">${state.people.map((p) => `<button class="account-option" data-action="login-as" data-id="${esc(p.id)}">${avatar(p)}<span><strong>${esc(p.name)}</strong><small>${esc(p.email)}</small></span><span class="account-role">${t(p.role)}</span></button>`).join("")}</div><div class="divider">${t("orSignIn")}</div><form id="login-form" class="login-form"><div class="form-grid"><div class="field"><label for="login-email">${t("email")}</label><input type="email" id="login-email" name="email" autocomplete="username" required placeholder="sofia@bonway.demo"></div><div class="field"><label for="login-password">${t("password")}</label><input type="password" id="login-password" name="password" autocomplete="current-password" required placeholder="Demo2026!"></div></div><div id="login-error" class="error" role="alert"></div><button class="primary" type="submit">${t("signIn")}</button><p class="muted tiny" style="margin:12px 0 0">${t("defaultPassword")} <strong>Demo2026!</strong></p></form><div class="demo-notice"><strong>${t("demoNoteTitle")}</strong><br>${t("demoNote")}</div></main></div>`;
 }
 function navItem(id, ico, label, count = "") {
   return `<button data-action="navigate" data-id="${id}" class="${page === id || (id === "team" && page === "employee") ? "active" : ""}" ${page === id ? 'aria-current="page"' : ""}>${icon(ico)}${t(label)}${count !== "" ? `<span class="nav-count">${count}</span>` : ""}</button>`;
@@ -1293,69 +1065,71 @@ function shell() {
         ? manager
           ? "overview"
           : "myDay"
-        : page === "tasks"
+        : page === "regions"
           ? manager
-            ? "tasks"
-            : "employeeTasks"
+            ? "regions"
+            : "employeeRegions"
           : page;
-  return `<div class="shell"><aside class="sidebar ${mobileOpen ? "mobile-open" : ""}">${button("close", "toggle-menu", "close", "ghost close-mobile")}${brand()}<p class="nav-label">${t("workspace")}</p><nav class="nav">${navItem("overview", "grid", manager ? "overview" : "myDay")}${navItem("tasks", "tasks", manager ? "tasks" : "employeeTasks", manager ? state.tasks.filter((x) => x.status !== "done").length : tasksFor(session).filter((x) => x.status !== "done").length)}${manager ? navItem("team", "team", "team") + navItem("history", "clock", "attendanceHistory") : ""}${navItem("settings", "settings", "settings")}</nav><div class="side-bottom"><div class="hub-card"><div class="eyebrow">${t("hubSub")}</div><strong>${t("hub")}</strong><div class="small">${t("localTime")}</div></div><div class="side-profile">${avatar(u)}<div><strong>${esc(u.name)}</strong><small>${t(u.role)}</small></div><button class="ghost icon-button" data-action="logout" title="${t("signOut")}" aria-label="${t("signOut")}">${icon("logout")}</button></div></div></aside><div class="main"><header class="topbar"><button class="ghost icon-button mobile-menu" data-action="toggle-menu" aria-label="${t("menu")}" aria-expanded="${mobileOpen}">${icon("menu")}</button><div class="breadcrumb"><span>${t("operations")}</span><span>${icon("chevron")}</span><strong>${t(current)}</strong></div><div class="top-actions"><span class="demo-pill">${t("demo")}</span>${langs()}${button("switchAccount", "switch-account", "switch", "ghost")}</div></header>${storageFailure ? `<div class="storage-warning" role="alert">${t("storageError")}</div>` : ""}<main class="content">${manager ? "" : employeeSessionBanner()}${page === "overview" ? (manager ? managerDashboard() : employeeDashboard()) : page === "tasks" ? (manager ? managerTasks() : employeeDashboard()) : page === "team" ? teamPage() : page === "employee" ? employeePage() : page === "history" && manager ? historyPage() : settingsPage()}<footer class="footer"><span>${t("footer")}</span><span>${icon("shield")}${t(storageFailure ? "sessionOnly" : "localSaved")}</span></footer></main></div></div>`;
+  return `<div class="shell"><aside class="sidebar ${mobileOpen ? "mobile-open" : ""}">${button("close", "toggle-menu", "close", "ghost close-mobile")}${brand()}<p class="nav-label">${t("workspace")}</p><nav class="nav">${navItem("overview", "grid", manager ? "overview" : "myDay")}${navItem("regions", "regions", manager ? "regions" : "employeeRegions", manager ? state.regions.length : regionsFor(session).filter((x) => x.status !== "done").length)}${manager ? navItem("team", "team", "team") + navItem("history", "clock", "attendanceHistory") : ""}${navItem("settings", "settings", "settings")}</nav><div class="side-bottom"><div class="hub-card"><div class="eyebrow">${t("hubSub")}</div><strong>${t("hub")}</strong><div class="small">${t("localTime")}</div></div><div class="side-profile">${avatar(u)}<div><strong>${esc(u.name)}</strong><small>${t(u.role)}</small></div><button class="ghost icon-button" data-action="logout" title="${t("signOut")}" aria-label="${t("signOut")}">${icon("logout")}</button></div></div></aside><div class="main"><header class="topbar"><button class="ghost icon-button mobile-menu" data-action="toggle-menu" aria-label="${t("menu")}" aria-expanded="${mobileOpen}">${icon("menu")}</button><div class="breadcrumb"><span>${t("operations")}</span><span>${icon("chevron")}</span><strong>${t(current)}</strong></div><div class="top-actions"><span class="demo-pill">${t("demo")}</span>${langs()}${button("switchAccount", "switch-account", "switch", "ghost")}</div></header>${storageFailure ? `<div class="storage-warning" role="alert">${t("storageError")}</div>` : ""}<main class="content">${manager ? "" : employeeSessionBanner()}${page === "overview" ? (manager ? managerDashboard() : employeeDashboard()) : page === "regions" ? (manager ? managerRegions() : employeeDashboard()) : page === "team" ? teamPage() : page === "employee" ? employeePage() : page === "history" && manager ? historyPage() : settingsPage()}<footer class="footer"><span>${t("footer")}</span><span>${icon("shield")}${t(storageFailure ? "sessionOnly" : "localSaved")}</span></footer></main></div></div>`;
 }
 function pageHeading(title, sub, actions = "") {
   return `<div class="page-heading"><div><h1>${title}</h1><p>${sub}</p></div><div class="heading-actions">${actions}</div></div>`;
 }
-function stats(tasks, forTeam = true) {
-  const active = tasks.filter((x) => x.status !== "done"),
-    progress = tasks.filter((x) => x.status === "progress"),
-    done = tasks.filter((x) => x.status === "done"),
-    late = tasks.filter(overdue),
-    available = availableTasks();
-  const specs = [
-    [
-      "activeTasks",
-      active.length,
-      "tasks",
-      late.length
-        ? `<span class="red">${late.length} ${t("needAttention")}</span>`
-        : t("noOverdue"),
-    ],
-    ["inProgress", progress.length, "truck", t("onTheRoad")],
-    [
-      "completed",
-      done.length,
-      "check",
-      `${tasks.length ? Math.round((done.length / tasks.length) * 100) : 0}% ${t("ofTotal")}`,
-    ],
-    forTeam
-      ? ["availableTeam", employees().length, "team", t("activeMembers")]
-      : ["unclaimed", available.length, "box", t("readyPickup")],
-  ];
+function stats(regions, forTeam = true) {
+  const counts = regionCounts(regions),
+    specs = forTeam
+      ? [
+          [
+            "activeRegions",
+            regions.length - counts.done,
+            "regions",
+            `${counts.open} ${t("awaitingPickup").toLowerCase()}`,
+          ],
+          ["inProgress", counts.progress, "scan", t("onTheRoad")],
+          [
+            "completed",
+            counts.done,
+            "check",
+            `${regions.length ? Math.round((counts.done / regions.length) * 100) : 0}% ${t("ofTotal")}`,
+          ],
+          ["availableTeam", employees().length, "team", t("activeMembers")],
+        ]
+      : [
+          ["assignedRegions", regions.length, "pin", t("stationName")],
+          ["scanning", counts.progress, "scan", t("onTheRoad")],
+          ["completed", counts.done, "check", t("finishedShift")],
+          ["awaitingPickup", counts.open, "clock", t("readyStart")],
+        ];
   const clickable = isManager() && page === "overview";
   return `<div class="stats">${specs
-    .map((s, i) => {
-      const tag = clickable ? "button" : "div";
-      const action =
-        i === 3
-          ? 'data-action="navigate" data-id="team"'
-          : `data-action="dashboard-filter" data-status="${["active", "progress", "done"][i]}"`;
-      return `<${tag} class="stat ${clickable ? "metric-button" : ""}" ${clickable ? action : ""}><span class="stat-label">${t(s[0])}${icon(s[2])}</span><span class="stat-number">${s[1].toString().padStart(2, "0")}</span><span class="stat-foot">${s[3]}</span></${tag}>`;
+    .map((spec, i) => {
+      const tag = clickable ? "button" : "div",
+        action =
+          i === 3
+            ? 'data-action="navigate" data-id="team"'
+            : `data-action="dashboard-filter" data-status="${["active", "progress", "done"][i]}"`;
+      return `<${tag} class="stat ${clickable ? "metric-button" : ""}" ${clickable ? action : ""}><span class="stat-label">${t(spec[0])}${icon(spec[2])}</span><span class="stat-number">${String(spec[1]).padStart(2, "0")}</span><span class="stat-foot">${spec[3]}</span></${tag}>`;
     })
     .join("")}</div>`;
 }
-function taskCounts(tasks) {
+
+function regionCounts(regions) {
   return Object.fromEntries(
     ["open", "progress", "done"].map((status) => [
       status,
-      tasks.filter((x) => x.status === status).length,
+      regions.filter((x) => x.status === status).length,
     ]),
   );
 }
-function chartStatusLabel(status) {
+function chartStatusLabel(status, personal = false) {
   return t(
     status === "open"
       ? "awaitingPickup"
       : status === "done"
         ? "finished"
-        : "inProgress",
+        : personal
+          ? "scanning"
+          : "inProgress",
   );
 }
 function chartFilterAttrs(status = "", employee = "") {
@@ -1363,9 +1137,9 @@ function chartFilterAttrs(status = "", employee = "") {
 }
 function dashboardCharts() {
   const statuses = ["open", "progress", "done"],
-    counts = taskCounts(state.tasks),
-    total = state.tasks.length;
-  const colors = { open: "#91a9b8", progress: "#d9aa43", done: "#38795e" };
+    counts = regionCounts(state.regions),
+    total = state.regions.length;
+  const colors = { open: "#a4a5b4", progress: "#b01f1f", done: "#38795e" };
   let offset = 0;
   const arcs = statuses
     .map((status) => {
@@ -1379,38 +1153,37 @@ function dashboardCharts() {
     .join("");
   const maxAssignments = Math.max(
     1,
-    ...employees().map((p) => tasksFor(p.id).length),
+    ...employees().map((p) => regionsFor(p.id).length),
   );
   const rows = employees()
     .map((p) => {
-      const tasks = tasksFor(p.id),
-        c = taskCounts(tasks);
-      return `<div class="team-chart-row"><div class="team-chart-person">${avatar(p)}<button class="task-title" data-action="employee" data-id="${esc(p.id)}">${esc(p.name)}</button><span>${tasks.length}</span></div><div class="team-chart-track"><div class="team-chart-stack" style="width:${(tasks.length / maxAssignments) * 100}%">${statuses
+      const regions = regionsFor(p.id),
+        c = regionCounts(regions);
+      return `<div class="team-chart-row"><div class="team-chart-person">${avatar(p)}<button class="region-title" data-action="employee" data-id="${esc(p.id)}">${esc(p.name)}</button><span>${regions.length}</span></div><div class="team-chart-track"><div class="team-chart-stack" style="width:${(regions.length / maxAssignments) * 100}%">${statuses
         .filter((status) => c[status] > 0)
         .map(
           (status) =>
-            `<button class="team-chart-segment chart-${status}" style="width:${(c[status] / tasks.length) * 100}%" ${chartFilterAttrs(status, p.id)} aria-label="${esc(p.name)} · ${esc(chartStatusLabel(status))}: ${c[status]}. ${t("viewMatching")}" title="${esc(chartStatusLabel(status))}: ${c[status]}">${c[status]}</button>`,
+            `<button class="team-chart-segment chart-${status}" style="width:${(c[status] / regions.length) * 100}%" ${chartFilterAttrs(status, p.id)} aria-label="${esc(p.name)} · ${esc(chartStatusLabel(status, true))}: ${c[status]}. ${t("viewMatching")}" title="${esc(chartStatusLabel(status, true))}: ${c[status]}">${c[status]}</button>`,
         )
         .join("")}</div></div></div>`;
     })
     .join("");
-  return `<div class="dashboard-charts"><section class="panel status-chart-panel" aria-labelledby="task-pulse-title"><div class="panel-head"><div><h2 id="task-pulse-title">${t("taskPulse")}</h2><p class="muted">${t("taskPulseSub")}</p></div>${button("viewAll", "navigate", "", "ghost", "tasks")}</div><div class="status-chart-content"><div class="donut-wrap"><svg viewBox="0 0 220 220" class="status-donut" role="group" aria-label="${t("taskPulse")}"><circle cx="110" cy="110" r="80" fill="none" stroke="#edf1ef" stroke-width="25"/>${arcs}</svg><button class="donut-total" ${chartFilterAttrs()} aria-label="${t("allTasks")}: ${total}"><strong>${total}</strong><span>${t("totalTasks")}</span></button></div><div class="chart-legend">${statuses.map((status) => `<button class="chart-legend-row" ${chartFilterAttrs(status)} aria-label="${esc(chartStatusLabel(status))}: ${counts[status]}. ${t("viewMatching")}"><span class="chart-swatch chart-${status}" aria-hidden="true"></span><span class="chart-legend-label">${chartStatusLabel(status)}</span><strong>${counts[status]}</strong><small>${total ? Math.round((counts[status] / total) * 100) : 0}%</small></button>`).join("")}<p class="chart-explanation">${t("waitingHelp")}</p></div></div><div class="chart-quick-filters"><button ${chartFilterAttrs("overdue")}>${icon("clock")}<span>${t("overdueTasks")}</span><strong>${state.tasks.filter(overdue).length}</strong></button><button ${chartFilterAttrs("", "unassigned")}>${icon("box")}<span>${t("unassignedTasks")}</span><strong>${availableTasks().length}</strong></button></div><p class="chart-footnote">${t("chartHint")}</p></section><section class="panel team-chart-panel" aria-labelledby="team-progress-title"><div class="panel-head"><div><h2 id="team-progress-title">${t("teamProgress")}</h2><p class="muted">${t("teamProgressSub")}</p></div><span class="chart-assignment-total">${state.tasks.reduce((n, x) => n + x.assignments.length, 0)} ${t("assignmentsLabel")}</span></div><div class="team-chart-legend">${statuses.map((status) => `<span><i class="chart-swatch chart-${status}" aria-hidden="true"></i>${chartStatusLabel(status)}</span>`).join("")}</div><div class="team-chart-rows">${rows || `<p class="muted small">${t("noEmployees")}</p>`}</div><p class="chart-footnote">${t("sharedChartHelp")}</p></section></div>`;
+  return `<div class="dashboard-charts"><section class="panel status-chart-panel" aria-labelledby="region-pulse-title"><div class="panel-head"><div><h2 id="region-pulse-title">${t("regionPulse")}</h2><p class="muted">${t("regionPulseSub")}</p></div>${button("viewAll", "navigate", "", "ghost", "regions")}</div><div class="status-chart-content"><div class="donut-wrap"><svg viewBox="0 0 220 220" class="status-donut" role="group" aria-label="${t("regionPulse")}"><circle cx="110" cy="110" r="80" fill="none" stroke="#edf1ef" stroke-width="25"/>${arcs}</svg><button class="donut-total" ${chartFilterAttrs()} aria-label="${t("allRegions")}: ${total}"><strong>${total}</strong><span>${t("totalRegions")}</span></button></div><div class="chart-legend">${statuses.map((status) => `<button class="chart-legend-row" ${chartFilterAttrs(status)} aria-label="${esc(chartStatusLabel(status))}: ${counts[status]}. ${t("viewMatching")}"><span class="chart-swatch chart-${status}" aria-hidden="true"></span><span class="chart-legend-label">${chartStatusLabel(status)}</span><strong>${counts[status]}</strong><small>${total ? Math.round((counts[status] / total) * 100) : 0}%</small></button>`).join("")}<p class="chart-explanation">${t("waitingHelp")}</p></div></div><div class="chart-quick-filters"><button ${chartFilterAttrs("open")}>${icon("clock")}<span>${t("awaitingPickup")}</span><strong>${state.regions.filter((x) => x.status === "open").length}</strong></button><button ${chartFilterAttrs("", "unassigned")}>${icon("box")}<span>${t("unassignedRegions")}</span><strong>${unassignedRegions().length}</strong></button></div><p class="chart-footnote">${t("chartHint")}</p></section><section class="panel team-chart-panel" aria-labelledby="team-progress-title"><div class="panel-head"><div><h2 id="team-progress-title">${t("teamProgress")}</h2><p class="muted">${t("teamProgressSub")}</p></div><span class="chart-assignment-total">${state.regions.reduce((n, x) => n + x.assignments.length, 0)} ${t("assignmentsLabel")}</span></div><div class="team-chart-legend">${statuses.map((status) => `<span><i class="chart-swatch chart-${status}" aria-hidden="true"></i>${chartStatusLabel(status, true)}</span>`).join("")}</div><div class="team-chart-rows">${rows || `<p class="muted small">${t("noEmployees")}</p>`}</div><p class="chart-footnote">${t("sharedChartHelp")}</p></section></div>`;
 }
-function openTaskBreakdown(status = "", employee = "") {
+function openRegionBreakdown(status = "", employee = "") {
   if (!isManager()) return;
-  page = "tasks";
+  page = "regions";
   view = "list";
   mobileOpen = false;
   filters = {
     search: "",
-    status: ["open", "progress", "done", "active", "overdue"].includes(status)
+    status: ["open", "progress", "done", "active"].includes(status)
       ? status
       : "",
     assignee:
       employee === "unassigned" || employees().some((p) => p.id === employee)
         ? employee
         : "",
-    priority: "",
   };
   closeModal();
   render();
@@ -1418,173 +1191,155 @@ function openTaskBreakdown(status = "", employee = "") {
 }
 
 function managerDashboard() {
-  return `${pageHeading(`${t("welcome")} ${esc(user().name.split(" ")[0])}.`, t("overviewSub"), button("newTask", "new-task", "plus", "primary"))}<div class="date-label" style="margin-top:-13px;margin-bottom:23px">${icon("calendar")}${new Intl.DateTimeFormat(locale(), { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Stockholm" }).format(new Date())} · Jönköping</div>${attendanceTeaser()}${stats(state.tasks)}${dashboardCharts()}<div class="dashboard-grid"><section class="panel"><div class="panel-head"><div><h2>${t("taskOverview")}</h2><p class="muted">${t("acrossTeam")} · ${t("localTime")}</p></div>${button("viewAll", "navigate", "", "ghost", "tasks")}</div>${taskTable(sortTasks(state.tasks).slice(0, 7))}<div class="table-footer"><span>${t("showing")} ${Math.min(7, state.tasks.length)} ${t("of")} ${state.tasks.length} ${t("taskCount")}</span><span>${t("localSaved")}</span></div></section><div class="section-stack"><section class="panel"><div class="panel-head"><h2>${t("hub")}</h2>${icon("pin")}</div><div class="mini-map">${mapSvg()}<span class="map-overlay">${t("schematic")}</span></div><div class="hub-info"><strong>${t("hubSub")}</strong><p>${t("hubAddress")}</p><div class="hub-numbers"><div><strong>${new Set(state.tasks.map((x) => (typeof x.destination === "object" ? x.destination.en : x.destination))).size.toString().padStart(2, "0")}</strong><small>${t("localRoutes")}</small></div><div><strong>${state.tasks
-    .filter((x) => x.assignments.length === 0)
-    .length.toString()
-    .padStart(
-      2,
-      "0",
-    )}</strong><small>${t("unclaimed")}</small></div></div></div></section><section class="panel"><div class="panel-head"><div><h2>${t("workload")}</h2><p class="muted">${t("workloadSub")}</p></div></div>${employees()
-    .map((p) => {
-      const all = tasksFor(p.id),
-        active = all.filter((x) => x.status !== "done").length;
-      return `<div class="workload-row">${avatar(p)}<div class="workload-body"><strong><button class="task-title" data-action="employee" data-id="${esc(p.id)}" style="font-size:12px">${esc(p.name)}</button></strong><div class="progress-track"><span style="width:${(active / Math.max(1, ...employees().map((p) => tasksFor(p.id).filter((x) => x.status !== "done").length))) * 100}%"></span></div></div><span class="workload-count">${active} ${t("active")}</span></div>`;
-    })
-    .join(
-      "",
-    )}</section><section class="panel"><div class="panel-head"><h2>${t("recentActivity")}</h2></div>${activityRows(state.activity.slice(0, 3))}</section></div></div>`;
+  return `${pageHeading(`${t("welcome")} ${esc(user().name.split(" ")[0])}.`, t("overviewSub"), button("assignRegion", "assign-regions", "plus", "primary"))}<div class="date-label" style="margin-top:-13px;margin-bottom:23px">${icon("calendar")}${historyDate(new Date().toISOString())} · ${t("stationName")}</div>${attendanceTeaser()}${stats(state.regions)}${dashboardCharts()}<div class="dashboard-grid"><section class="panel"><div class="panel-head"><div><h2>${t("regionOverview")}</h2><p class="muted">${t("regionSub")}</p></div>${button("viewAll", "navigate", "", "ghost", "regions")}</div>${regionTable(sortRegions(state.regions))}<div class="table-footer"><span>${state.regions.length} ${t("regionCount")}</span><span>${t("localTime")}</span></div></section><div class="section-stack"><section class="panel"><div class="panel-head"><h2>${t("stationName")}</h2>${icon("pin")}</div><div class="mini-map">${mapSvg()}<span class="map-overlay">${t("schematic")}</span></div><div class="hub-info"><strong>${t("hubSub")}</strong><p>${t("hubAddress")}</p><div class="hub-numbers"><div><strong>05</strong><small>${t("regions")}</small></div><div><strong>${unassignedRegions().length.toString().padStart(2, "0")}</strong><small>${t("unassigned")}</small></div></div></div></section><section class="panel"><div class="panel-head"><h2>${t("recentActivity")}</h2></div>${activityRows(state.activity.slice(0, 5))}</section></div></div>`;
 }
-function sortTasks(items) {
+
+function sortRegions(items) {
   const rank = { progress: 0, open: 1, done: 2 };
   return [...items].sort(
     (a, b) =>
       rank[a.status] - rank[b.status] ||
-      a.dueDate.localeCompare(b.dueDate) ||
-      (a.dueTime || "").localeCompare(b.dueTime || ""),
+      state.regions.findIndex((r) => r.id === a.id) -
+        state.regions.findIndex((r) => r.id === b.id),
   );
 }
-function taskTable(items, employeeContext = "") {
-  if (!items.length) return empty("noTasks", "noTasksSub");
-  return `<div class="table-wrap"><table><thead><tr><th>${t("task")}</th><th>${t(employeeContext ? "employeeStatus" : "overallStatus")}</th><th>${t("assignee")}</th><th>${t("priority")}</th><th>${t("due")}</th></tr></thead><tbody>${items.map((x) => `<tr><td><button class="task-title" data-action="detail" data-id="${esc(x.id)}">${esc(localText(x.title))}</button><div class="task-meta"><span class="id-label">${esc(x.ref)}</span>${icon("pin")}${esc(localText(x.destination))}</div></td><td>${badge(x)}${employeeContext ? "" : assignmentProgress(x)}</td><td>${taskPeople(x)}</td><td>${priority(x)}</td><td>${due(x)}</td></tr>`).join("")}</tbody></table></div>`;
+
+function regionTable(items, employeeContext = "") {
+  if (!items.length) return empty("noRegions", "noRegionsSub");
+  return `<div class="table-wrap"><table class="region-table"><thead><tr><th>${t("region")}</th><th>${t(employeeContext ? "employeeStatus" : "overallStatus")}</th><th>${t("assignee")}</th><th>${t("scanStarted")}</th><th>${t("scanFinished")}</th></tr></thead><tbody>${items
+    .map((r) => {
+      const a = employeeContext ? assignmentFor(r, employeeContext) : null,
+        start =
+          a?.startedAt ??
+          r.assignments
+            .map((a) => a.startedAt)
+            .filter(Boolean)
+            .sort()[0],
+        end = a
+          ? a.completedAt
+          : r.status === "done"
+            ? r.assignments
+                .map((a) => a.completedAt)
+                .filter(Boolean)
+                .sort()
+                .at(-1)
+            : null;
+      return `<tr><td><button class="region-title" data-action="detail" data-id="${esc(r.id)}">${esc(r.name)}</button><div class="region-meta"><span class="id-label">${esc(r.ref)}</span>${t("stationName")}</div></td><td>${badge(r, Boolean(employeeContext))}${employeeContext ? "" : assignmentProgress(r)}</td><td>${regionPeople(r)}</td><td class="clock-value">${start ? clockLabel(start) : "—"}</td><td class="clock-value">${end ? clockLabel(end) : "—"}</td></tr>`;
+    })
+    .join("")}</tbody></table></div>`;
 }
+
 function empty(title, sub) {
   return `<div class="empty">${icon("box")}<h3>${t(title)}</h3>${t(sub)}</div>`;
 }
-function filteredTasks(base = state.tasks) {
+function filteredRegions(base = state.regions) {
   const employee = employees().find((p) => p.id === filters.assignee);
   const candidates = employee
     ? base
-        .filter((x) => assignmentFor(x, employee.id))
-        .map((x) => ({ ...x, status: assignmentFor(x, employee.id).status }))
+        .filter((r) => assignmentFor(r, employee.id))
+        .map((r) => ({ ...r, status: assignmentFor(r, employee.id).status }))
     : base;
-  return sortTasks(
+  return sortRegions(
     candidates.filter(
-      (x) =>
+      (r) =>
         (!filters.status ||
           (filters.status === "active"
-            ? x.status !== "done"
-            : filters.status === "overdue"
-              ? overdue(x)
-              : x.status === filters.status)) &&
+            ? r.status !== "done"
+            : r.status === filters.status)) &&
         (!filters.assignee ||
           (filters.assignee === "unassigned"
-            ? x.assignments.length === 0
-            : Boolean(assignmentFor(x, filters.assignee)))) &&
-        (!filters.priority || x.priority === filters.priority) &&
+            ? r.assignments.length === 0
+            : Boolean(assignmentFor(r, filters.assignee)))) &&
         (!filters.search ||
-          [
-            localText(x.title),
-            localText(x.description),
-            localText(x.pickup),
-            localText(x.destination),
-            localText(x.cargo),
-            x.ref,
-          ]
+          [r.name, r.code, r.ref]
             .join(" ")
             .toLocaleLowerCase(locale())
             .includes(filters.search.toLocaleLowerCase(locale()))),
     ),
   );
 }
+
 function options(values, selected, blank = "") {
   return `${blank ? `<option value="">${t(blank)}</option>` : ""}${values.map(([v, label]) => `<option value="${esc(v)}" ${v === selected ? "selected" : ""}>${esc(label)}</option>`).join("")}`;
 }
-function taskToolbar() {
-  return `<div class="toolbar"><div class="search">${icon("search")}<input id="task-search" type="search" aria-label="${t("search")}" placeholder="${t("search")}" value="${esc(filters.search)}"></div><select data-filter="status" aria-label="${t("status")}">${options(
-    [
-      ["active", t("activeTasks")],
-      ["overdue", t("overdueTasks")],
-      ...["open", "progress", "done"].map((x) => [x, t(x)]),
-    ],
-    filters.status,
-    "allStatuses",
-  )}</select><select data-filter="assignee" aria-label="${t("assignee")}">${options([["unassigned", t("unassigned")], ...employees().map((p) => [p.id, p.name])], filters.assignee, "allEmployees")}</select><select data-filter="priority" aria-label="${t("priority")}">${options(
-    ["high", "normal", "low"].map((x) => [x, t(x)]),
-    filters.priority,
-    "allPriorities",
-  )}</select><div class="view-toggle">${["list", "board"].map((v) => `<button class="${view === v ? "active" : ""}" data-action="view" data-id="${v}" title="${t(v)}" aria-label="${t(v)}" aria-pressed="${view === v}">${icon(v)}</button>`).join("")}</div></div>`;
-}
-function taskCard(x, employeeMode = false, employeeContext = "") {
-  const own = assignmentFor(x),
-    claimable = x.assignments.length === 0;
-  return `<article class="task-card"><div style="display:flex;justify-content:space-between;gap:8px">${badge(x)}${priority(x)}</div><button class="task-title" data-action="detail" data-id="${esc(x.id)}">${esc(localText(x.title))}</button><div class="task-meta">${icon("box")}${esc(localText(x.cargo)) || esc(x.ref)}</div><div class="task-meta" style="margin-top:13px;align-items:flex-start">${icon("pin")}<span>${esc(localText(x.pickup))}<br><span style="line-height:2">${esc(localText(x.destination))}</span></span></div><div class="card-end">${employeeMode ? `<span class="muted tiny">${t("dueAt")}</span>` : taskPeople(x)}${due(x)}</div>${!employeeMode ? (employeeContext ? "" : assignmentProgress(x)) : claimable ? button("pickUp", "claim", "plus", "primary", x.id) : own?.status === "open" ? button("startTask", "start", "truck", "primary", x.id) : own?.status === "progress" ? button("markDone", "finish", "check", "primary", x.id) : button("viewDetails", "detail", "", "", x.id)}</article>`;
+function regionToolbar() {
+  return `<div class="toolbar"><div class="search">${icon("search")}<input id="region-search" type="search" aria-label="${t("search")}" placeholder="${t("search")}" value="${esc(filters.search)}"></div><select data-filter="status" aria-label="${t("status")}">${options([["active", t("activeRegions")], ...["open", "progress", "done"].map((s) => [s, t(s)])], filters.status, "allStatuses")}</select><select data-filter="assignee" aria-label="${t("assignee")}">${options([["unassigned", t("unassigned")], ...employees().map((p) => [p.id, p.name])], filters.assignee, "allEmployees")}</select><div class="view-toggle">${["list", "board"].map((v) => `<button class="${view === v ? "active" : ""}" data-action="view" data-id="${v}" aria-label="${t(v)}" aria-pressed="${view === v}">${icon(v)}</button>`).join("")}</div></div>`;
 }
 
-function taskBoard(items, employeeContext = "") {
+function regionCard(r, employeeMode = false, employeeContext = "") {
+  const own = assignmentFor(r),
+    display = employeeMode && own ? { ...r, status: own.status } : r;
+  return `<article class="region-card shipping-region-card"><div class="region-card-top"><span class="region-code">${esc(r.code)}</span>${badge(display, employeeMode || Boolean(employeeContext))}</div><button class="region-title" data-action="detail" data-id="${esc(r.id)}">${esc(r.name)}</button><p class="region-station">${icon("pin")}${t("stationName")}</p>${employeeMode ? `<div class="region-timing"><span>${t("scanStarted")}<strong>${own?.startedAt ? clockLabel(own.startedAt) : "—"}</strong></span><span>${t("scanFinished")}<strong>${own?.completedAt ? clockLabel(own.completedAt) : "—"}</strong></span></div>` : `<div class="region-card-crew">${regionPeople(r)}</div>${employeeContext ? "" : assignmentProgress(r)}`}${employeeMode ? (own?.status === "open" ? button("startScanning", "start", "scan", "primary", r.id) : own?.status === "progress" ? button("markDone", "finish", "check", "primary", r.id) : button("viewDetails", "detail", "", "", r.id)) : button("viewDetails", "detail", "", "", r.id)}</article>`;
+}
+
+function regionBoard(items, employeeContext = "") {
   return `<div class="board">${["open", "progress", "done"]
     .map(
       (s) =>
         `<section class="board-column"><div class="board-heading"><span class="badge ${s}">${t(s)}</span><span class="muted">${items.filter((x) => x.status === s).length}</span></div>${
           items
             .filter((x) => x.status === s)
-            .map((x) => taskCard(x, false, employeeContext))
+            .map((x) => regionCard(x, false, employeeContext))
             .join("") ||
-          `<p class="tiny muted" style="padding:12px 0">${t("noTasks")}</p>`
+          `<p class="tiny muted" style="padding:12px 0">${t("noRegions")}</p>`
         }</section>`,
     )
     .join("")}</div>`;
 }
-function managerTasks() {
-  const items = filteredTasks(),
-    employee = employees().find((p) => p.id === filters.assignee);
-  const selected = Boolean(
-    filters.status || filters.assignee || filters.priority || filters.search,
-  );
-  return `${pageHeading(t("allTasks"), t("taskSub"), button("newTask", "new-task", "plus", "primary"))}<section class="panel"><div class="panel-head"><h2>${t("taskOverview")} <span class="muted small">(${state.tasks.length})</span></h2>${button("backOverview", "navigate", "", "ghost", "overview")}</div>${taskToolbar()}${selected ? `<div class="filter-context"><div><strong>${employee ? esc(employee.name) : filters.assignee === "unassigned" ? t("unassignedTasks") : t("acrossTeam")}${filters.status ? " · " + t(filters.status === "active" ? "activeTasks" : filters.status === "overdue" ? "overdueTasks" : filters.status) : ""} <span>(${items.length})</span></strong><p>${t(employee ? "employeeFilterHelp" : "taskFilterHelp")}</p></div>${button("clearFilters", "clear-filters", "close", "ghost")}</div>` : ""}${view === "board" ? taskBoard(items, employee?.id ?? "") : taskTable(items, employee?.id ?? "")}<div class="table-footer"><span>${t("showing")} ${items.length} ${t("of")} ${state.tasks.length} ${t("taskCount")}</span><span>${t("localTime")}</span></div></section>`;
+function managerRegions() {
+  const items = filteredRegions(),
+    employee = employees().find((p) => p.id === filters.assignee),
+    selected = Boolean(filters.status || filters.assignee || filters.search);
+  return `${pageHeading(t("allRegions"), t("regionSub"), button("assignRegion", "assign-regions", "plus", "primary"))}<section class="panel"><div class="panel-head"><h2>${t("regionOverview")} <span class="muted small">(5)</span></h2>${button("backOverview", "navigate", "", "ghost", "overview")}</div>${regionToolbar()}${selected ? `<div class="filter-context"><div><strong>${employee ? esc(employee.name) : filters.assignee === "unassigned" ? t("unassignedRegions") : t("acrossTeam")}${filters.status ? " · " + t(filters.status === "active" ? "activeRegions" : filters.status) : ""} (${items.length})</strong><p>${t(employee ? "employeeFilterHelp" : "regionFilterHelp")}</p></div>${button("clearFilters", "clear-filters", "close", "ghost")}</div>` : ""}${view === "board" ? regionBoard(items, employee?.id ?? "") : regionTable(items, employee?.id ?? "")}<div class="table-footer"><span>${t("showing")} ${items.length} ${t("of")} 5 ${t("regionCount")}</span><span>${t("localTime")}</span></div></section>`;
 }
+
 function teamPage() {
   return `${pageHeading(t("team"), t("teamSub"), button("addEmployee", "add-employee", "plus", "primary"))}<div class="employee-grid">${employees()
     .map((p) => {
-      const tasks = tasksFor(p.id);
-      return `<article class="panel employee-card"><div class="employee-card-top">${avatar(p, true)}<span class="demo-pill">${t(p.job) || t("employee")}</span></div><h2>${esc(p.name)}</h2><p>${t("employee")} · Jönköping</p><div class="employee-contact"><span>${icon("mail")}${esc(p.email)}</span><span>${icon("phone")}${esc(p.phone) || t("phoneMissing")}</span></div><div class="employee-stats"><div><strong>${tasks.filter((x) => x.status !== "done").length}</strong><small>${t("activeTasks")}</small></div><div><strong>${tasks.filter((x) => x.status === "done").length}</strong><small>${t("completed")}</small></div><div><strong>${tasks.filter(overdue).length}</strong><small>${t("needAttention")}</small></div></div>${button("viewEmployee", "employee", "", "", p.id)}</article>`;
+      const regions = regionsFor(p.id);
+      return `<article class="panel employee-card"><div class="employee-card-top">${avatar(p, true)}<span class="demo-pill">${t(p.job)}</span></div><h2>${esc(p.name)}</h2><p>${t("stationName")}</p><div class="employee-contact"><span>${icon("mail")}${esc(p.email)}</span><span>${icon("phone")}${esc(p.phone) || t("phoneMissing")}</span></div><div class="employee-stats"><div><strong>${regions.length}</strong><small>${t("assignedRegions")}</small></div><div><strong>${regions.filter((r) => r.status === "progress").length}</strong><small>${t("inProgress")}</small></div><div><strong>${regions.filter((r) => r.status === "done").length}</strong><small>${t("completed")}</small></div></div>${button("viewEmployee", "employee", "", "", p.id)}${button("assignRegion", "assign-regions", "plus", "ghost", p.id)}</article>`;
     })
     .join("")}</div>`;
 }
+
 function employeePage() {
   const p = employees().find((p) => p.id === employeeId);
   if (!p) return teamPage();
-  const tasks = tasksFor(p.id);
-  return `${pageHeading(t("employeeOverview"), t("teamSub"), button("backTeam", "navigate", "", "", "team"))}<section class="panel employee-banner">${avatar(p, true)}<div><h2>${esc(p.name)}</h2><p>${t(p.job)} · ${esc(p.email)}${p.phone ? " · " + esc(p.phone) : ""}</p></div>${button("assignTask", "assign-tasks", "plus", "primary", p.id)}</section><div class="tabs" role="group" aria-label="${t("employeeOverview")}">${[
-    ["tasks", "currentTasks"],
+  const regions = regionsFor(p.id);
+  return `${pageHeading(t("employeeOverview"), t("teamSub"), button("backTeam", "navigate", "", "", "team"))}<section class="panel employee-banner">${avatar(p, true)}<div><h2>${esc(p.name)}</h2><p>${t(p.job)} · ${esc(p.email)}${p.phone ? " · " + esc(p.phone) : ""}</p></div>${button("assignRegion", "assign-regions", "plus", "primary", p.id)}</section><div class="tabs" role="group" aria-label="${t("employeeOverview")}">${[
+    ["regions", "currentRegions"],
     ["history", "history"],
   ]
     .map(
       ([id, label]) =>
-        `<button data-action="employee-manager-tab" data-id="${id}" class="${employeeManagerTab === id ? "active" : ""}" aria-pressed="${employeeManagerTab === id}">${icon(id === "history" ? "clock" : "tasks")}${t(label)}</button>`,
+        `<button data-action="employee-manager-tab" data-id="${id}" class="${employeeManagerTab === id ? "active" : ""}" aria-pressed="${employeeManagerTab === id}">${icon(id === "history" ? "clock" : "regions")}${t(label)}</button>`,
     )
     .join(
       "",
-    )}</div>${employeeManagerTab === "history" ? historyContent(p.id) : `${stats(tasks, false)}<section class="panel"><div class="panel-head"><h2>${t("assignedTasks")} <span class="muted small">(${tasks.length})</span></h2>${button("viewHistory", "employee-history", "clock", "ghost", p.id)}</div>${taskTable(sortTasks(tasks), p.id)}</section>`}`;
+    )}</div>${employeeManagerTab === "history" ? historyContent(p.id) : `${stats(regions, false)}<section class="panel"><div class="panel-head"><h2>${t("assignedRegions")} <span class="muted small">(${regions.length})</span></h2>${button("viewHistory", "employee-history", "clock", "ghost", p.id)}</div>${regionTable(sortRegions(regions), p.id)}</section>`}`;
 }
 function employeeDashboard() {
-  const mine = tasksFor(session),
-    available = availableTasks();
-  const items =
-    employeeTab === "available"
-      ? available
-      : mine.filter((x) =>
-          employeeTab === "done" ? x.status === "done" : x.status !== "done",
-        );
-  return `${pageHeading(t("myDay"), `${t("welcome")} ${esc(user().name.split(" ")[0])}. ${t("myDaySub")}`)}${stats(mine, false)}<div class="tabs" role="group" aria-label="${t("tasks")}">${[
-    ["mine", "myAssigned", mine.filter((x) => x.status !== "done").length],
-    ["available", "available", available.length],
-    ["done", "completed", mine.filter((x) => x.status === "done").length],
+  const mine = regionsFor(session),
+    items = mine.filter((r) =>
+      employeeTab === "done" ? r.status === "done" : r.status !== "done",
+    );
+  return `${pageHeading(t("myDay"), `${t("welcome")} ${esc(user().name.split(" ")[0])}. ${t("myDaySub")}`)}${stats(mine, false)}<div class="tabs" role="group" aria-label="${t("regions")}">${[
+    ["mine", "myAssigned", mine.filter((r) => r.status !== "done").length],
+    ["done", "completed", mine.filter((r) => r.status === "done").length],
   ]
     .map(
-      ([v, l, c]) =>
-        `<button class="${employeeTab === v ? "active" : ""}" data-action="employee-tab" data-id="${v}" aria-pressed="${employeeTab === v}">${t(l)} <span class="muted">(${c})</span></button>`,
+      ([id, label, count]) =>
+        `<button class="${employeeTab === id ? "active" : ""}" data-action="employee-tab" data-id="${id}" aria-pressed="${employeeTab === id}">${t(label)} (${count})</button>`,
     )
     .join("")}</div>${
     items.length
-      ? `<div class="employee-task-grid">${sortTasks(items)
-          .map((x) => taskCard(x, true))
+      ? `<div class="employee-region-grid">${sortRegions(items)
+          .map((r) => regionCard(r, true))
           .join("")}</div>`
-      : empty(
-          employeeTab === "available" ? "noAvailable" : "noMine",
-          employeeTab === "available" ? "noAvailableSub" : "noMineSub",
-        )
+      : empty("noMine", "noMineSub")
   }`;
 }
+
 function premisesGate() {
   const inside = premisesMode === "inside";
   return `<section class="premises-gate ${inside ? "inside" : "outside"}" aria-labelledby="premises-gate-title"><div class="gate-heading"><strong id="premises-gate-title">${icon("shield")}${t("premisesCheck")}</strong><span>${t("simulated")}</span></div><div class="premises-options" role="group" aria-label="${t("premisesCheck")}">${["inside", "outside"].map((mode) => `<button type="button" class="${premisesMode === mode ? "selected" : ""}" data-action="premises-mode" data-id="${mode}" aria-pressed="${premisesMode === mode}">${icon(mode === "inside" ? "pin" : "logout")}${t(mode === "inside" ? "insidePremises" : "outsidePremises")}</button>`).join("")}</div><div class="gate-result">${icon(inside ? "check" : "close")}<strong>${t(inside ? "gateInside" : "gateOutside")}</strong></div><p>${t("gateHelp")}</p><small>${t("gateSimulation")}</small></section>`;
@@ -1689,11 +1444,11 @@ function employeeEventsTable(records, emptyMessage = true) {
   if (!records.length)
     return emptyMessage
       ? empty("noHistory", "noHistoryHelp")
-      : `<p class="muted small">${t("noSessionTasks")}</p>`;
-  return `<div class="table-wrap"><table class="history-table event-history-table"><thead><tr><th>${t("eventTime")}</th><th>${t("employee")}</th><th>${t("taskEvent")}</th><th>${t("task")}</th><th>${t("recordSource")}</th></tr></thead><tbody>${records
+      : `<p class="muted small">${t("noSessionRegions")}</p>`;
+  return `<div class="table-wrap"><table class="history-table event-history-table"><thead><tr><th>${t("eventTime")}</th><th>${t("employee")}</th><th>${t("regionEvent")}</th><th>${t("region")}</th><th>${t("recordSource")}</th></tr></thead><tbody>${records
     .map((x) => {
       const actor = state.people.find((p) => p.id === x.actorId);
-      return `<tr><td class="history-date">${historyDate(x.at)}<small class="history-secondary clock-value">${clockLabel(x.at)}</small></td><td>${historyPerson(x.employeeId)}</td><td><span class="event-kind ${x.kind === "activityDone" ? "completed-event" : ""}">${icon(x.kind === "activityDone" ? "check" : x.kind === "activityNote" ? "note" : "tasks")}${t(x.kind)}</span>${actor && x.actorId !== x.employeeId ? `<small class="history-secondary">${t("performedBy")}: ${esc(actor.name)}</small>` : ""}</td><td>${x.taskId && getTask(x.taskId) ? `<button class="task-title" data-action="detail" data-id="${esc(x.taskId)}">${esc(localText(x.taskTitle))}</button>` : `<strong class="history-task-title">${esc(localText(x.taskTitle))}</strong>`}<small class="history-secondary">${esc(x.taskRef)}</small></td><td>${sourceTag(x)}</td></tr>`;
+      return `<tr><td class="history-date">${historyDate(x.at)}<small class="history-secondary clock-value">${clockLabel(x.at)}</small></td><td>${historyPerson(x.employeeId)}</td><td><span class="event-kind ${x.kind === "activityDone" ? "completed-event" : ""}">${icon(x.kind === "activityDone" ? "check" : x.kind === "activityNote" ? "note" : "regions")}${t(x.kind)}</span>${actor && x.actorId !== x.employeeId ? `<small class="history-secondary">${t("performedBy")}: ${esc(actor.name)}</small>` : ""}</td><td>${x.regionId && getRegion(x.regionId) ? `<button class="region-title" data-action="detail" data-id="${esc(x.regionId)}">${esc(localText(x.regionTitle))}</button>` : `<strong class="history-region-title">${esc(localText(x.regionTitle))}</strong>`}<small class="history-secondary">${esc(x.regionRef)}</small></td><td>${sourceTag(x)}</td></tr>`;
     })
     .join("")}</tbody></table></div>`;
 }
@@ -1759,7 +1514,7 @@ function sessionDetail(id) {
     .sort((a, b) => a.at.localeCompare(b.at));
   showModal(
     t("sessionDetails"),
-    `<div class="modal-body"><div class="session-modal-person">${avatar(p, true)}<div><h3>${esc(p?.name ?? "")}</h3><p>${historyDate(record.loginAt)} · ${sourceTag(record)}</p></div></div><dl class="detail-grid"><div><dt>${t("signInTime")}</dt><dd class="clock-value">${clockLabel(record.loginAt)}</dd></div><div><dt>${t("signOutTime")}</dt><dd class="clock-value">${record.logoutAt ? `${clockLabel(record.logoutAt)}${stockholmDate(record.logoutAt) !== stockholmDate(record.loginAt) ? " · " + historyDate(record.logoutAt) : ""}` : t("stillOpen")}</dd></div><div><dt>${t("sessionDuration")}</dt><dd>${durationLabel(new Date(end) - new Date(record.loginAt))}${!record.logoutAt ? " · " + t("ongoing") : ""}</dd></div><div><dt>${t("endReason")}</dt><dd>${t(!record.logoutAt ? "stillOpen" : record.endReason === "switch" ? "accountSwitch" : "manualSignOut")}</dd></div></dl><div class="session-verification">${icon("shield")}<span>${t("premisesPassed")}<small>${t("simulated")} · Torsvik</small></span></div><h3 style="margin-top:24px">${t("sessionTasks")} <span class="muted small">(${events.length})</span></h3><p class="muted small">${t("sessionTasksHelp")}</p><div class="session-event-list">${events.map((x) => `<div class="session-event"><span class="session-event-icon ${x.kind === "activityDone" ? "done" : ""}">${icon(x.kind === "activityDone" ? "check" : "tasks")}</span><div><strong>${esc(localText(x.taskTitle))}</strong><small>${t(x.kind)} · ${esc(x.taskRef)}${x.actorId !== record.employeeId ? " · " + esc(state.people.find((p) => p.id === x.actorId)?.name ?? "") : ""}</small></div><time>${clockLabel(x.at)}</time></div>`).join("") || `<p class="muted small">${t("noSessionTasks")}</p>`}</div></div>`,
+    `<div class="modal-body"><div class="session-modal-person">${avatar(p, true)}<div><h3>${esc(p?.name ?? "")}</h3><p>${historyDate(record.loginAt)} · ${sourceTag(record)}</p></div></div><dl class="detail-grid"><div><dt>${t("signInTime")}</dt><dd class="clock-value">${clockLabel(record.loginAt)}</dd></div><div><dt>${t("signOutTime")}</dt><dd class="clock-value">${record.logoutAt ? `${clockLabel(record.logoutAt)}${stockholmDate(record.logoutAt) !== stockholmDate(record.loginAt) ? " · " + historyDate(record.logoutAt) : ""}` : t("stillOpen")}</dd></div><div><dt>${t("sessionDuration")}</dt><dd>${durationLabel(new Date(end) - new Date(record.loginAt))}${!record.logoutAt ? " · " + t("ongoing") : ""}</dd></div><div><dt>${t("endReason")}</dt><dd>${t(!record.logoutAt ? "stillOpen" : record.endReason === "switch" ? "accountSwitch" : "manualSignOut")}</dd></div></dl><div class="session-verification">${icon("shield")}<span>${t("premisesPassed")}<small>${t("simulated")} · Jönköping</small></span></div><h3 style="margin-top:24px">${t("sessionRegions")} <span class="muted small">(${events.length})</span></h3><p class="muted small">${t("sessionRegionsHelp")}</p><div class="session-event-list">${events.map((x) => `<div class="session-event"><span class="session-event-icon ${x.kind === "activityDone" ? "done" : ""}">${icon(x.kind === "activityDone" ? "check" : "regions")}</span><div><strong>${esc(localText(x.regionTitle))}</strong><small>${t(x.kind)} · ${esc(x.regionRef)}${x.actorId !== record.employeeId ? " · " + esc(state.people.find((p) => p.id === x.actorId)?.name ?? "") : ""}</small></div><time>${clockLabel(x.at)}</time></div>`).join("") || `<p class="muted small">${t("noSessionRegions")}</p>`}</div></div>`,
     button("close", "close"),
     "session-detail",
     id,
@@ -1771,7 +1526,7 @@ function settingsPage() {
 }
 function render() {
   document.documentElement.lang = lang;
-  document.title = `Vättern · ${t("operations")}`;
+  document.title = `Bonway · ${t("operations")}`;
   document.getElementById("app").innerHTML = user()
     ? shell()
     : `${storageFailure ? `<div class="storage-warning">${t("storageError")}</div>` : ""}${login()}`;
@@ -1783,6 +1538,10 @@ function toast(message) {
   el.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove("show"), 4200);
+}
+function clearToast() {
+  clearTimeout(toastTimer);
+  document.getElementById("toast").classList.remove("show");
 }
 const modal = document.getElementById("modal");
 let modalState = null;
@@ -1806,147 +1565,127 @@ function field(
 ) {
   return `<div class="field"><label for="f-${name}">${t(label)}${required ? " *" : ""}</label><input id="f-${name}" name="${name}" type="${type}" value="${esc(value)}" ${required ? "required" : ""} ${extra}></div>`;
 }
-function taskForm(id = "") {
-  if (!isManager()) return;
-  const x = getTask(id);
-  const value = (k) => (x ? localText(x[k]) : "");
-  showModal(
-    t(x ? "editTask" : "newTask"),
-    `<form id="task-form" data-id="${esc(id)}"><div class="modal-body"><div class="form-grid"><div class="field full"><label for="f-title">${t("title")} *</label><input id="f-title" name="title" required maxlength="140" placeholder="${t("titlePlaceholder")}" value="${esc(value("title"))}"></div><div class="field full"><label for="f-description">${t("description")}</label><textarea id="f-description" name="description" maxlength="2000" placeholder="${t("descriptionPlaceholder")}">${esc(value("description"))}</textarea></div>${field("pickup", "pickup", value("pickup"), "text", `maxlength="160" placeholder="${t("pickupPlaceholder")}"`, true)}${field("destination", "destination", value("destination"), "text", `maxlength="160" placeholder="${t("destinationPlaceholder")}"`, true)}<div class="field"><label for="f-priority">${t("priority")}</label><select id="f-priority" name="priority">${options(
-      ["high", "normal", "low"].map((x) => [x, t(x)]),
-      x?.priority ?? "normal",
-    )}</select></div>${field("dueDate", "date", x?.dueDate ?? day(), "date", "", true)}${field("dueTime", "time", x?.dueTime ?? "16:00", "time", "", true)}<div class="full">${field("cargo", "cargo", value("cargo"), "text", `maxlength="140" placeholder="${t("cargoPlaceholder")}"`)}</div></div><p class="muted tiny">* ${t("requiredFields")}</p></div><div class="modal-footer">${button("cancel", "close")}<button type="submit" class="primary">${t(x ? "save" : "newTask")}</button></div></form>`,
-    "",
-    "task-form",
-    id,
-  );
-}
 function employeeForm() {
   if (!isManager()) return;
   showModal(
     t("addEmployee"),
     `<form id="employee-form"><div class="modal-body">${field("name", "name", "", "text", 'maxlength="80" autocomplete="off"', true)}${field("email", "email", "", "email", 'maxlength="120" autocomplete="off"', true)}<div class="form-grid">${field("phone", "phone", "", "tel", 'maxlength="40"')}<div class="field"><label for="f-job">${t("job")}</label><select id="f-job" name="job">${options(
-      ["driver", "warehouse", "employee"].map((x) => [x, t(x)]),
-      "driver",
+      ["stationOperator", "employee"].map((x) => [x, t(x)]),
+      "stationOperator",
     )}</select></div></div>${field("password", "password", "Demo2026!", "text", 'minlength="6" maxlength="100" autocomplete="off"', true)}<p class="tiny muted">${t("passwordHelp")}</p><p class="error" id="employee-error" role="alert"></p></div><div class="modal-footer">${button("cancel", "close")}<button type="submit" class="primary">${t("addEmployee")}</button></div></form>`,
     "",
     "employee-form",
   );
 }
-function employeeAssignmentPicker(targetId) {
+function employeeAssignmentPicker(targetId = employees()[0]?.id) {
   if (!isManager()) return;
   const p = employees().find((p) => p.id === targetId);
-  if (!p) return;
+  if (!p) {
+    employeeForm();
+    return;
+  }
   showModal(
-    t("assignTask"),
-    `<form id="employee-assignments-form" data-id="${esc(targetId)}"><div class="modal-body"><h3>${esc(p.name)}</h3><p class="muted small">${t("assignmentHelp")}</p><div class="search" style="margin-bottom:16px">${icon("search")}<input id="assignment-search" type="search" aria-label="${t("searchExisting")}" placeholder="${t("searchExisting")}"></div><div class="assignment-options">${
-      sortTasks(state.tasks)
-        .map((x) => {
-          const a = assignmentFor(x, targetId);
-          return `<label class="assignment-option"><input type="checkbox" name="taskIds" value="${esc(x.id)}" ${a ? "checked disabled" : ""}><span><strong>${esc(localText(x.title))}</strong><small>${esc(x.ref)} · ${esc(localText(x.destination))}</small><small>${a ? t("alreadyAssigned") + " · " + t(a.status) : x.assignments.length + " " + t("teamMembersLabel")}</small></span>${badge(x)}</label>`;
-        })
-        .join("") || `<p class="muted small">${t("createFirst")}</p>`
-    }</div><p class="tiny muted" style="margin:16px 0 0">${t("sharedHelp")}</p></div><div class="modal-footer">${button("cancel", "close")}<button class="primary" type="submit">${t("assignTask")}</button></div></form>`,
+    t("assignRegion"),
+    `<form id="employee-assignments-form" data-id="${esc(targetId)}"><div class="modal-body"><div class="field"><label for="assignment-employee">${t("employee")}</label><select id="assignment-employee" data-assignment-employee="true">${options(
+      employees().map((p) => [p.id, p.name]),
+      targetId,
+    )}</select></div><p class="muted small">${t("assignmentHelp")}</p><div class="assignment-options">${state.regions
+      .map((r) => {
+        const a = assignmentFor(r, targetId);
+        return `<label class="assignment-option"><input type="checkbox" name="regionIds" value="${esc(r.id)}" ${a ? "checked" : ""}><span><strong>${esc(r.name)}</strong><small>${esc(r.ref)} · ${a ? t("alreadyAssigned") + " · " + t(a.status) : r.assignments.length + " " + t("teamMembersLabel")}</small></span>${badge(r)}</label>`;
+      })
+      .join(
+        "",
+      )}</div><p class="muted tiny" style="margin:16px 0 0">${t("assignmentRemoveHelp")}</p></div><div class="modal-footer">${button("cancel", "close")}<button type="submit" class="primary">${t("saveAssignments")}</button></div></form>`,
     "",
     "employee-assignments",
     targetId,
   );
 }
-function taskAssignmentPicker(taskId) {
+
+function regionAssignmentPicker(regionId) {
   if (!isManager()) return;
-  const x = getTask(taskId);
+  const x = getRegion(regionId);
   if (!x) return;
   showModal(
     t("assignPeople"),
-    `<form id="task-assignees-form" data-id="${esc(taskId)}"><div class="modal-body"><h3>${esc(localText(x.title))}</h3><p class="muted small">${t("sharedHelp")}</p><div class="assignment-options">${employees()
+    `<form id="region-assignees-form" data-id="${esc(regionId)}"><div class="modal-body"><h3>${esc(localText(x.title))}</h3><p class="muted small">${t("sharedHelp")}</p><div class="assignment-options">${employees()
       .map(
         (p) =>
           `<label class="assignment-option"><input type="checkbox" name="employeeIds" value="${esc(p.id)}" ${assignmentFor(x, p.id) ? "checked" : ""}>${avatar(p)}<span><strong>${esc(p.name)}</strong><small>${t(p.job)}</small></span>${assignmentFor(x, p.id) ? badge(assignmentFor(x, p.id)) : ""}</label>`,
       )
       .join(
         "",
-      )}</div></div><div class="modal-footer">${button("cancel", "detail", "", "", taskId)}<button type="submit" class="primary">${t("save")}</button></div></form>`,
+      )}</div></div><div class="modal-footer">${button("cancel", "detail", "", "", regionId)}<button type="submit" class="primary">${t("save")}</button></div></form>`,
     "",
-    "task-assignees",
-    taskId,
+    "region-assignees",
+    regionId,
   );
 }
-function canSee(x) {
-  return Boolean(
-    user() && (isManager() || assignmentFor(x) || x.assignments.length === 0),
-  );
+function canSee(r) {
+  return Boolean(user() && (isManager() || assignmentFor(r)));
 }
 
-function taskDetail(id) {
-  const x = getTask(id);
-  if (!x || !canSee(x)) return;
-  const own = assignmentFor(x),
-    canUpdate = isManager() || Boolean(own),
-    display = isManager() ? x : { ...x, status: own?.status ?? x.status };
-  const statusButtons = (a) =>
-    `<div class="status-actions">${["open", "progress", "done"].map((s) => `<button class="${a.status === s ? "active" : ""}" data-action="status" data-id="${esc(x.id)}" data-employee="${esc(a.employeeId)}" data-status="${s}" aria-pressed="${a.status === s}">${icon(s === "done" ? "check" : s === "progress" ? "truck" : "clock")}${t(s)}</button>`).join("")}</div>`;
+function regionDetail(id) {
+  const r = getRegion(id);
+  if (!r || !canSee(r)) return;
+  const own = assignmentFor(r),
+    manager = isManager(),
+    display = manager ? r : { ...r, status: own.status };
+  const controls = (a) =>
+    `<div class="region-assignment-controls">${a.status === "open" ? `<button class="primary" data-action="status" data-id="${esc(id)}" data-employee="${esc(a.employeeId)}" data-status="progress">${icon("scan")}${t("startScanning")}</button>` : a.status === "progress" ? `<button class="primary" data-action="status" data-id="${esc(id)}" data-employee="${esc(a.employeeId)}" data-status="done">${icon("check")}${t("markDone")}</button>` : manager ? `<button data-action="status" data-id="${esc(id)}" data-employee="${esc(a.employeeId)}" data-status="open">${icon("refresh")}${t("reopenRegion")}</button>` : `<span class="finished-message">${icon("check")}${t("doneMessage")}</span>`}</div>`;
   showModal(
-    t("task"),
-    `<div class="modal-body"><div class="detail-top"><span class="muted small">${esc(x.ref)}</span>${priority(x)}</div><h3 class="detail-title">${esc(localText(x.title))}</h3><div class="small muted" style="margin-bottom:8px">${t(isManager() ? "overallStatus" : "yourStatus")}</div>${badge(display)}${isManager() ? assignmentProgress(x) : ""}<p class="detail-description" style="margin-top:17px">${esc(localText(x.description))}</p><div class="route-detail"><span>${icon("box")}<div><small>${t("pickup")}</small>${esc(localText(x.pickup))}</div></span><span>${icon("pin")}<div><small>${t("destination")}</small>${esc(localText(x.destination))}</div></span></div><dl class="detail-grid"><div><dt>${t("assignee")}</dt><dd>${taskPeople(x)}</dd></div><div><dt>${t("dueAt")}</dt><dd>${due(display)}</dd></div><div><dt>${t("cargo")}</dt><dd class="break">${esc(localText(x.cargo)) || "—"}</dd></div><div><dt>${t("created")}</dt><dd>${dateLabel(x.createdAt.slice(0, 10))}</dd></div></dl>
-  ${isManager() ? `<div class="assignment-heading"><h3>${t("assignmentStatus")}</h3>${button("assignPeople", "assign-people", "team", "", id)}</div><p class="muted tiny">${t("sharedHelp")}</p>${x.assignments.map((a) => `<section class="assignment-person">${person(a.employeeId)}${statusButtons(a)}</section>`).join("") || `<p class="muted small">${t("noAssignments")}</p>`}` : own ? `<h3>${t("updateStatus")}</h3>${statusButtons(own)}<p class="muted tiny">${t("sharedHelp")}</p>` : button("pickUp", "claim", "plus", "primary", id)}
-  <h3 style="margin-top:25px">${t("notes")}</h3><div class="note-list">${x.notes.map((n) => `<div class="note">${esc(localText(n.text))}<small>${esc(state.people.find((p) => p.id === n.userId)?.name ?? "")} · ${timeAgo(n.at)}</small></div>`).join("") || `<p class="muted small">${t("noNotes")}</p>`}</div>${canUpdate ? `<form id="note-form" data-id="${esc(id)}"><div class="field"><label class="tiny" for="task-note">${t("addNote")}</label><textarea id="task-note" name="note" required maxlength="1000" placeholder="${t("notePlaceholder")}"></textarea></div><button type="submit">${icon("note")}${t("addNote")}</button></form>` : ""}<h3 style="margin-top:26px">${t("taskActivity")}</h3>${activityRows(state.activity.filter((a) => a.taskId === id).slice(0, 8))}</div>`,
-    isManager()
-      ? `${button("deleteTask", "confirm-delete", "", "danger", id)}${button("editTask", "edit-task", "edit", "primary", id)}`
-      : button("close", "close"),
+    t("region"),
+    `<div class="modal-body"><div class="detail-top"><span class="region-code">${esc(r.code)}</span>${badge(display, !manager)}</div><h3 class="detail-title">${esc(r.name)}</h3><p class="detail-description">${esc(localText(r.description))}</p><div class="station-detail">${icon("pin")}<span>${t("stationName")}<small>${t("hubSub")}</small></span></div>${manager ? `<div class="assignment-heading"><h3>${t("assignmentStatus")}</h3>${button("assignPeople", "assign-people", "team", "", id)}</div><p class="muted tiny">${t("sharedHelp")}</p>${r.assignments.map((a) => `<section class="assignment-person">${person(a.employeeId)}<div class="region-timing"><span>${t("scanStarted")}<strong>${a.startedAt ? clockLabel(a.startedAt) : "—"}</strong></span><span>${t("scanFinished")}<strong>${a.completedAt ? clockLabel(a.completedAt) : "—"}</strong></span></div>${badge(a, true)}${controls(a)}</section>`).join("") || `<p class="muted small">${t("noAssignments")}</p>`}` : `<div class="region-timing"><span>${t("scanStarted")}<strong>${own.startedAt ? clockLabel(own.startedAt) : "—"}</strong></span><span>${t("scanFinished")}<strong>${own.completedAt ? clockLabel(own.completedAt) : "—"}</strong></span></div>${controls(own)}`}<h3 style="margin-top:25px">${t("notes")}</h3><div class="note-list">${r.notes.map((n) => `<div class="note">${esc(localText(n.text))}<small>${esc(state.people.find((p) => p.id === n.userId)?.name ?? "")} · ${timeAgo(n.at)}</small></div>`).join("") || `<p class="muted small">${t("noNotes")}</p>`}</div><form id="note-form" data-id="${esc(id)}"><div class="field"><label for="region-note">${t("addNote")}</label><textarea id="region-note" name="note" required maxlength="1000" placeholder="${t("notePlaceholder")}"></textarea></div><button type="submit">${icon("note")}${t("addNote")}</button></form><h3 style="margin-top:26px">${t("regionActivity")}</h3>${activityRows(state.activity.filter((a) => a.regionId === id).slice(0, 8))}</div>`,
+    button("close", "close"),
     "detail",
     id,
   );
 }
 
-function confirmDelete(id) {
-  if (!isManager()) return;
-  showModal(
-    t("deleteConfirm"),
-    `<div class="modal-body"><p class="small muted">${t("deleteExplanation")}</p><strong>${esc(localText(getTask(id)?.title))}</strong></div>`,
-    `${button("cancel", "detail", "", "", id)}${button("delete", "delete", "", "danger", id)}`,
-    "delete",
-    id,
-  );
-}
-function changeStatus(id, status, claim = false, targetId = session) {
-  const x = getTask(id);
-  if (!x || !user()) return;
-  if (claim) {
-    if (isManager() || x.assignments.length) {
-      closeModal();
-      render();
-      toast(t("permissionsChanged"));
-      return;
-    }
-    x.assignments.push({ employeeId: session, status: "progress" });
-    addActivity("activityClaimed", id, { targetId: session });
-  } else {
-    if (!isManager() && targetId !== session) return;
-    const a = assignmentFor(x, targetId);
-    if (
-      !a ||
-      !["open", "progress", "done"].includes(status) ||
-      a.status === status
+function changeStatus(id, status, targetId = session) {
+  const r = getRegion(id);
+  if (!r || !user() || (!isManager() && targetId !== session)) return false;
+  const a = assignmentFor(r, targetId);
+  if (
+    !a ||
+    !["open", "progress", "done"].includes(status) ||
+    a.status === status
+  )
+    return false;
+  if (
+    !isManager() &&
+    !(
+      (a.status === "open" && status === "progress") ||
+      (a.status === "progress" && status === "done")
     )
-      return;
-    a.status = status;
-    addActivity(
-      status === "done"
-        ? "activityDone"
-        : status === "progress"
-          ? "activityProgress"
-          : "activityOpen",
-      id,
-      { targetId },
-    );
-  }
-  refreshTaskStatus(x);
+  )
+    return false;
+  if (isManager() && status === "done" && a.status !== "progress") return false;
+  const now = new Date().toISOString();
+  a.status = status;
+  if (status === "open") {
+    a.startedAt = null;
+    a.completedAt = null;
+  } else if (status === "progress") {
+    a.startedAt = now;
+    a.completedAt = null;
+  } else a.completedAt = now;
+  addActivity(
+    status === "done"
+      ? "activityDone"
+      : status === "progress"
+        ? "activityProgress"
+        : "activityOpen",
+    id,
+    { targetId },
+  );
+  refreshRegionStatus(r);
   save();
   render();
-  if (modal.open) taskDetail(id);
-  toast(
-    t(claim ? "claimed" : status === "done" ? "doneMessage" : "statusUpdated"),
-  );
+  if (modal.open) regionDetail(id);
+  toast(t(status === "done" ? "doneMessage" : "statusUpdated"));
+  return true;
 }
 
 function currentAttendance() {
@@ -1990,6 +1729,7 @@ function loginAs(id) {
     toast(t("outsideDenied"));
     return false;
   }
+  clearToast();
   if (session === id && (p.role === "manager" || currentAttendance())) {
     render();
     return true;
@@ -1998,9 +1738,9 @@ function loginAs(id) {
   session = id;
   page = "overview";
   employeeTab = "mine";
-  employeeManagerTab = "tasks";
+  employeeManagerTab = "regions";
   loginFeedback = "";
-  filters = { search: "", status: "", assignee: "", priority: "" };
+  filters = { search: "", status: "", assignee: "" };
   if (p.role === "employee") {
     const record = {
       id: uid(),
@@ -2041,7 +1781,7 @@ function navigate(id) {
     historyType = "attendance";
   }
   mobileOpen = false;
-  filters = { search: "", status: "", assignee: "", priority: "" };
+  filters = { search: "", status: "", assignee: "" };
   closeModal();
   render();
   window.scrollTo({ top: 0, behavior: "instant" });
@@ -2057,7 +1797,7 @@ function dispatch(event) {
     const m = modalState;
     render();
     if (m) {
-      if (m.kind === "detail") taskDetail(m.id);
+      if (m.kind === "detail") regionDetail(m.id);
       else closeModal();
     }
     return;
@@ -2066,6 +1806,7 @@ function dispatch(event) {
     premisesMode = id === "outside" ? "outside" : "inside";
     setTabValue(LOCATION_KEY, premisesMode);
     loginFeedback = "";
+    clearToast();
     render();
     return;
   }
@@ -2083,7 +1824,7 @@ function dispatch(event) {
     return;
   }
   if (a === "employee-manager-tab" && isManager()) {
-    employeeManagerTab = id === "history" ? "history" : "tasks";
+    employeeManagerTab = id === "history" ? "history" : "regions";
     historyType = "attendance";
     historyLimit = 20;
     render();
@@ -2124,32 +1865,24 @@ function dispatch(event) {
     return;
   }
   if (a === "dashboard-filter") {
-    openTaskBreakdown(b.dataset.status, b.dataset.employee);
+    openRegionBreakdown(b.dataset.status, b.dataset.employee);
     return;
   }
   if (a === "clear-filters" && isManager()) {
-    filters = { search: "", status: "", assignee: "", priority: "" };
+    filters = { search: "", status: "", assignee: "" };
     render();
     return;
   }
-  if (a === "new-task") {
-    taskForm();
-    return;
-  }
-  if (a === "assign-tasks") {
+  if (a === "assign-regions") {
     employeeAssignmentPicker(id);
     return;
   }
   if (a === "assign-people") {
-    taskAssignmentPicker(id);
+    regionAssignmentPicker(id);
     return;
   }
   if (a === "detail") {
-    taskDetail(id);
-    return;
-  }
-  if (a === "edit-task") {
-    taskForm(id);
+    regionDetail(id);
     return;
   }
   if (a === "add-employee") {
@@ -2158,7 +1891,7 @@ function dispatch(event) {
   }
   if (a === "employee" && isManager()) {
     employeeId = id;
-    employeeManagerTab = "tasks";
+    employeeManagerTab = "regions";
     navigate("employee");
     return;
   }
@@ -2168,34 +1901,16 @@ function dispatch(event) {
     return;
   }
   if (a === "employee-tab") {
-    employeeTab = ["mine", "available", "done"].includes(id) ? id : "mine";
+    employeeTab = id === "done" ? "done" : "mine";
     render();
-    return;
-  }
-  if (a === "claim") {
-    changeStatus(id, "progress", true);
     return;
   }
   if (a === "start" || a === "finish" || a === "status") {
     changeStatus(
       id,
       a === "start" ? "progress" : a === "finish" ? "done" : b.dataset.status,
-      false,
       b.dataset.employee,
     );
-    return;
-  }
-  if (a === "confirm-delete") {
-    confirmDelete(id);
-    return;
-  }
-  if (a === "delete" && isManager()) {
-    state.tasks = state.tasks.filter((x) => x.id !== id);
-    state.activity = state.activity.filter((x) => x.taskId !== id);
-    save();
-    closeModal();
-    render();
-    toast(t("taskDeleted"));
     return;
   }
   if (a === "reset" && isManager()) {
@@ -2234,17 +1949,15 @@ async function submit(event) {
   }
   if (!user()) return;
   if (form.id === "employee-assignments-form" && isManager()) {
-    const targetId = form.dataset.id;
-    for (const id of new Set(f.getAll("taskIds")))
-      assignTaskToEmployee(String(id), targetId);
+    setEmployeeRegions(form.dataset.id, f.getAll("regionIds").map(String));
     save();
     closeModal();
     render();
     toast(t("assignmentsSaved"));
     return;
   }
-  if (form.id === "task-assignees-form" && isManager()) {
-    const x = getTask(form.dataset.id);
+  if (form.id === "region-assignees-form" && isManager()) {
+    const x = getRegion(form.dataset.id);
     if (!x) return;
     const ids = [...new Set(f.getAll("employeeIds").map(String))].filter((id) =>
       employees().some((p) => p.id === id),
@@ -2253,66 +1966,12 @@ async function submit(event) {
     x.assignments = x.assignments.filter((a) => ids.includes(a.employeeId));
     for (const id of previous.filter((id) => !ids.includes(id)))
       addActivity("activityUnassigned", x.id, { targetId: id });
-    for (const id of ids) assignTaskToEmployee(x.id, id);
-    refreshTaskStatus(x);
+    for (const id of ids) assignRegionToEmployee(x.id, id);
+    refreshRegionStatus(x);
     save();
     render();
-    taskDetail(x.id);
+    regionDetail(x.id);
     toast(t("assignmentsSaved"));
-    return;
-  }
-  if (form.id === "task-form" && isManager()) {
-    const old = getTask(form.dataset.id);
-    const data = {
-      title: str("title"),
-      description: str("description"),
-      pickup: str("pickup"),
-      destination: str("destination"),
-      cargo: str("cargo"),
-      priority: str("priority"),
-      dueDate: str("dueDate"),
-      dueTime: str("dueTime"),
-    };
-    if (!data.title || !data.pickup || !data.destination) {
-      toast(t("requiredFields"));
-      return;
-    }
-    if (!["high", "normal", "low"].includes(data.priority)) return;
-    if (old) {
-      for (const k of [
-        "title",
-        "description",
-        "pickup",
-        "destination",
-        "cargo",
-      ]) {
-        const before = localText(old[k]);
-        if (data[k] !== before) old[k] = data[k];
-      }
-      for (const k of ["priority", "dueDate", "dueTime"]) old[k] = data[k];
-      addActivity("activityUpdated", old.id);
-    } else {
-      const num =
-        state.tasks.reduce(
-          (n, x) => Math.max(n, Number(x.ref?.replace("VT-", "")) || 2400),
-          2400,
-        ) + 1;
-      const x = {
-        ...data,
-        id: uid(),
-        ref: "VT-" + num,
-        status: "open",
-        assignments: [],
-        createdAt: new Date().toISOString(),
-        notes: [],
-      };
-      state.tasks.unshift(x);
-      addActivity("activityCreated", x.id);
-    }
-    save();
-    closeModal();
-    render();
-    toast(t("taskSaved"));
     return;
   }
   if (form.id === "employee-form" && isManager()) {
@@ -2330,7 +1989,7 @@ async function submit(event) {
       password: String(f.get("password")),
       phone: str("phone"),
       role: "employee",
-      job: ["driver", "warehouse", "employee"].includes(str("job"))
+      job: ["stationOperator", "employee"].includes(str("job"))
         ? str("job")
         : "employee",
       color: ["blue", "", "purple"][employees().length % 3],
@@ -2350,7 +2009,7 @@ async function submit(event) {
     return;
   }
   if (form.id === "note-form") {
-    const x = getTask(form.dataset.id);
+    const x = getRegion(form.dataset.id);
     if (!x || (!isManager() && !assignmentFor(x))) return;
     const note = str("note");
     if (!note) return;
@@ -2363,7 +2022,7 @@ async function submit(event) {
     addActivity("activityNote", x.id);
     save();
     render();
-    taskDetail(x.id);
+    regionDetail(x.id);
     toast(t("noteSaved"));
   }
 }
@@ -2380,6 +2039,10 @@ document.addEventListener("keydown", (event) => {
   }
 });
 document.addEventListener("change", (event) => {
+  if (event.target.dataset.assignmentEmployee && isManager()) {
+    employeeAssignmentPicker(event.target.value);
+    return;
+  }
   const historyKey = event.target.dataset.historyFilter;
   if (historyKey && isManager() && Object.hasOwn(historyFilters, historyKey)) {
     historyFilters[historyKey] = event.target.value;
@@ -2401,12 +2064,12 @@ document.addEventListener("input", (event) => {
       row.hidden = !row.textContent.toLocaleLowerCase(locale()).includes(query);
     return;
   }
-  if (event.target.id === "task-search") {
+  if (event.target.id === "region-search") {
     const value = event.target.value,
       pos = event.target.selectionStart;
     filters.search = value;
     render();
-    const el = document.getElementById("task-search");
+    const el = document.getElementById("region-search");
     el.focus();
     el.setSelectionRange(pos, pos);
   }
