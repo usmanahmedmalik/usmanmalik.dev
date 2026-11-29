@@ -67,7 +67,7 @@ Click an account card or enter its credentials. New employees can be added with 
 - Region assignment from the dashboard, region list and individual employee overview.
 - Assign a region to several employees; uncheck a region to remove an employee assignment.
 - Existing assignments retain their progress and timestamps when other assignments change.
-- A simplified manager overview with the weekly planner link, daily region assignments and station attendance. Summary cards and aggregate progress charts are omitted.
+- A simplified manager overview with the weekly planner link, daily region assignments and station attendance. Summary cards, aggregate progress charts and the station information/map panel are omitted.
 - Region search, status/employee filters and list/board views.
 - Overall region status is finished only when every assigned employee is done. Partial completion counts as scanning/in progress.
 - View each employee’s scanning start and finish time; reopen a finished assignment when required.
@@ -102,7 +102,7 @@ Accounts and passwords are readable demo data in localStorage. Authentication an
 
 ## Presentation
 
-The app uses a generic Station wordmark, an inline box symbol and a neutral blue/slate palette. It has no company logo or external brand assets. Employees and operational activity are fictional. The region diagram is schematic and not a geographic route planner.
+The app uses a generic Station wordmark, an inline box symbol and a neutral blue/slate palette. It has no company logo or external brand assets. Employees and operational activity are fictional. The sign-in illustration is schematic and not a geographic route planner.
 
 Google Fonts are optional, with system-font fallbacks. There are no external JavaScript dependencies.
 
