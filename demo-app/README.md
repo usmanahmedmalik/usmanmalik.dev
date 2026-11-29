@@ -49,7 +49,7 @@ Click an account card or enter its credentials. New employees can be added with 
 
 ## Pitch walkthrough
 
-1. Sign in as Sofia. The dashboard shows the five shipping regions, not-started/scanning/finished totals, employee progress and station attendance.
+1. Sign in as Sofia. The overview shows daily shipping assignments and station attendance, with a direct link to the weekly planner. Scanning status remains visible on each assignment.
 2. Open **Weekly planner** to edit staff by route and weekday. Apply a selected day with **Use for daily work**, or open **Regions → Assign regions** for direct assignment. Select **Assign regions**. Choose an employee and check the regions they should handle. The same region can be assigned to more than one employee, with separate progress for each.
 3. Open **Team → employee** to inspect their assigned regions. The primary action is **Assign regions**.
 4. Switch accounts. On the sign-in screen, choose **Outside premises** and try an employee account. Access is blocked and the attempt is logged.
@@ -67,7 +67,7 @@ Click an account card or enter its credentials. New employees can be added with 
 - Region assignment from the dashboard, region list and individual employee overview.
 - Assign a region to several employees; uncheck a region to remove an employee assignment.
 - Existing assignments retain their progress and timestamps when other assignments change.
-- Clickable status donut and employee progress bars, with filtered region drill-through. The manager overview omits the four summary cards.
+- A simplified manager overview with the weekly planner link, daily region assignments and station attendance. Summary cards and aggregate progress charts are omitted.
 - Region search, status/employee filters and list/board views.
 - Overall region status is finished only when every assigned employee is done. Partial completion counts as scanning/in progress.
 - View each employee’s scanning start and finish time; reopen a finished assignment when required.
@@ -116,4 +116,4 @@ node build.mjs
 
 The build creates a fresh `dist/` containing only the application files for private Sites hosting. `.openai/hosting.json` retains the existing private Site ID. Source files also run directly without a build.
 
-Automated checks cover weekly rota structure, extra staff and empty rows, double-booking prevention, employee-only views, data migration, per-date scanning progress, the original shipping-area catalogue, assignment permissions, shared-region progress, start/finish timestamps, region-specific screens in both languages, chart drill-through, premises login, attendance persistence and historical scanning activity.
+Automated checks cover weekly rota structure, extra staff and empty rows, double-booking prevention, employee-only views, data migration, per-date scanning progress, the original shipping-area catalogue, assignment permissions, shared-region progress, start/finish timestamps, region-specific screens in both languages, premises login, attendance persistence and historical scanning activity.

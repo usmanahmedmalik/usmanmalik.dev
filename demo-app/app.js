@@ -1258,55 +1258,6 @@ function regionCounts(regions) {
     ]),
   );
 }
-function chartStatusLabel(status, personal = false) {
-  return t(
-    status === "open"
-      ? "awaitingPickup"
-      : status === "done"
-        ? "finished"
-        : personal
-          ? "scanning"
-          : "inProgress",
-  );
-}
-function chartFilterAttrs(status = "", employee = "") {
-  return `data-action="dashboard-filter" data-status="${esc(status)}"${employee ? ` data-employee="${esc(employee)}"` : ""}`;
-}
-function dashboardCharts() {
-  const statuses = ["open", "progress", "done"],
-    counts = regionCounts(state.regions),
-    total = state.regions.length;
-  const colors = { open: "#a4a5b4", progress: "#245f89", done: "#38795e" };
-  let offset = 0;
-  const arcs = statuses
-    .map((status) => {
-      const share = total ? (counts[status] / total) * 100 : 0;
-      if (!share) return "";
-      const start = offset;
-      offset += share;
-      const label = `${chartStatusLabel(status)}: ${counts[status]}. ${t("viewMatching")}`;
-      return `<circle class="donut-segment" cx="110" cy="110" r="80" pathLength="100" fill="none" stroke="${colors[status]}" stroke-width="25" stroke-dasharray="${share === 100 ? 100 : Math.max(share - 1, 0.05)} 100" stroke-dashoffset="${-start}" transform="rotate(-90 110 110)" role="button" tabindex="0" aria-label="${esc(label)}" ${chartFilterAttrs(status)}><title>${esc(label)}</title></circle>`;
-    })
-    .join("");
-  const maxAssignments = Math.max(
-    1,
-    ...employees().map((p) => regionsFor(p.id).length),
-  );
-  const rows = employees()
-    .map((p) => {
-      const regions = regionsFor(p.id),
-        c = regionCounts(regions);
-      return `<div class="team-chart-row"><div class="team-chart-person">${avatar(p)}<button class="region-title" data-action="employee" data-id="${esc(p.id)}">${esc(p.name)}</button><span>${regions.length}</span></div><div class="team-chart-track"><div class="team-chart-stack" style="width:${(regions.length / maxAssignments) * 100}%">${statuses
-        .filter((status) => c[status] > 0)
-        .map(
-          (status) =>
-            `<button class="team-chart-segment chart-${status}" style="width:${(c[status] / regions.length) * 100}%" ${chartFilterAttrs(status, p.id)} aria-label="${esc(p.name)} · ${esc(chartStatusLabel(status, true))}: ${c[status]}. ${t("viewMatching")}" title="${esc(chartStatusLabel(status, true))}: ${c[status]}">${c[status]}</button>`,
-        )
-        .join("")}</div></div></div>`;
-    })
-    .join("");
-  return `<div class="dashboard-charts"><section class="panel status-chart-panel" aria-labelledby="region-pulse-title"><div class="panel-head"><div><h2 id="region-pulse-title">${t("regionPulse")}</h2><p class="muted">${t("regionPulseSub")}</p></div>${button("viewAll", "navigate", "", "ghost", "regions")}</div><div class="status-chart-content"><div class="donut-wrap"><svg viewBox="0 0 220 220" class="status-donut" role="group" aria-label="${t("regionPulse")}"><circle cx="110" cy="110" r="80" fill="none" stroke="#edf1ef" stroke-width="25"/>${arcs}</svg><button class="donut-total" ${chartFilterAttrs()} aria-label="${t("allRegions")}: ${total}"><strong>${total}</strong><span>${t("totalRegions")}</span></button></div><div class="chart-legend">${statuses.map((status) => `<button class="chart-legend-row" ${chartFilterAttrs(status)} aria-label="${esc(chartStatusLabel(status))}: ${counts[status]}. ${t("viewMatching")}"><span class="chart-swatch chart-${status}" aria-hidden="true"></span><span class="chart-legend-label">${chartStatusLabel(status)}</span><strong>${counts[status]}</strong><small>${total ? Math.round((counts[status] / total) * 100) : 0}%</small></button>`).join("")}<p class="chart-explanation">${t("waitingHelp")}</p></div></div><div class="chart-quick-filters"><button ${chartFilterAttrs("open")}>${icon("clock")}<span>${t("awaitingPickup")}</span><strong>${state.regions.filter((x) => x.status === "open").length}</strong></button><button ${chartFilterAttrs("", "unassigned")}>${icon("box")}<span>${t("unassignedRegions")}</span><strong>${unassignedRegions().length}</strong></button></div><p class="chart-footnote">${t("chartHint")}</p></section><section class="panel team-chart-panel" aria-labelledby="team-progress-title"><div class="panel-head"><div><h2 id="team-progress-title">${t("teamProgress")}</h2><p class="muted">${t("teamProgressSub")}</p></div><span class="chart-assignment-total">${state.regions.reduce((n, x) => n + x.assignments.length, 0)} ${t("assignmentsLabel")}</span></div><div class="team-chart-legend">${statuses.map((status) => `<span><i class="chart-swatch chart-${status}" aria-hidden="true"></i>${chartStatusLabel(status, true)}</span>`).join("")}</div><div class="team-chart-rows">${rows || `<p class="muted small">${t("noEmployees")}</p>`}</div><p class="chart-footnote">${t("sharedChartHelp")}</p></section></div>`;
-}
 function openRegionBreakdown(status = "", employee = "") {
   if (!isManager()) return;
   page = "regions";
@@ -1422,7 +1373,7 @@ function plannerAction(action, b) {
 }
 
 function managerDashboard() {
-  return `${pageHeading(`${t("welcome")} ${esc(user().name.split(" ")[0])}.`, t("overviewSub"), button("planner", "navigate", "calendar", "primary", "planner"))}<div class="date-label" style="margin-top:-13px;margin-bottom:23px">${icon("calendar")}${historyDate(new Date().toISOString())} · ${t("stationName")}</div>${planningWorkBanner()}${attendanceTeaser()}${dashboardCharts()}<div class="dashboard-grid"><section class="panel"><div class="panel-head"><div><h2>${t("regionOverview")}</h2><p class="muted">${t("regionSub")}</p></div>${button("viewAll", "navigate", "", "ghost", "regions")}</div>${regionTable(sortRegions(state.regions))}<div class="table-footer"><span>${state.regions.length} ${t("regionCount")}</span><span>${t("localTime")}</span></div></section><div class="section-stack"><section class="panel"><div class="panel-head"><h2>${t("stationName")}</h2>${icon("pin")}</div><div class="mini-map">${mapSvg()}<span class="map-overlay">${t("schematic")}</span></div><div class="hub-info"><strong>${t("hubSub")}</strong><p>${t("hubAddress")}</p><div class="hub-numbers"><div><strong>${String(state.regions.length).padStart(2, "0")}</strong><small>${t("regions")}</small></div><div><strong>${unassignedRegions().length.toString().padStart(2, "0")}</strong><small>${t("unassigned")}</small></div></div></div></section><section class="panel"><div class="panel-head"><h2>${t("recentActivity")}</h2></div>${activityRows(state.activity.slice(0, 5))}</section></div></div>`;
+  return `${pageHeading(`${t("welcome")} ${esc(user().name.split(" ")[0])}.`, t("overviewSub"), button("planner", "navigate", "calendar", "primary", "planner"))}<div class="date-label" style="margin-top:-13px;margin-bottom:23px">${icon("calendar")}${historyDate(new Date().toISOString())} · ${t("stationName")}</div>${planningWorkBanner()}${attendanceTeaser()}<div class="dashboard-grid"><section class="panel"><div class="panel-head"><div><h2>${t("regionOverview")}</h2><p class="muted">${t("regionSub")}</p></div>${button("viewAll", "navigate", "", "ghost", "regions")}</div>${regionTable(sortRegions(state.regions))}<div class="table-footer"><span>${state.regions.length} ${t("regionCount")}</span><span>${t("localTime")}</span></div></section><div class="section-stack"><section class="panel"><div class="panel-head"><h2>${t("stationName")}</h2>${icon("pin")}</div><div class="mini-map">${mapSvg()}<span class="map-overlay">${t("schematic")}</span></div><div class="hub-info"><strong>${t("hubSub")}</strong><p>${t("hubAddress")}</p><div class="hub-numbers"><div><strong>${String(state.regions.length).padStart(2, "0")}</strong><small>${t("regions")}</small></div><div><strong>${unassignedRegions().length.toString().padStart(2, "0")}</strong><small>${t("unassigned")}</small></div></div></div></section><section class="panel"><div class="panel-head"><h2>${t("recentActivity")}</h2></div>${activityRows(state.activity.slice(0, 5))}</section></div></div>`;
 }
 
 function sortRegions(items) {

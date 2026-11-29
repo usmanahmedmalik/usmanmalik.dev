@@ -269,7 +269,7 @@ test("employee assignment form can update the selected regions", async () => {
   );
 });
 
-test("region charts count catalogue regions once and drill through to personal scanning status", () => {
+test("region filtering distinguishes overall and personal scanning status", () => {
   const app = boot();
   assert.equal(
     app.run("Object.values(regionCounts(state.regions)).reduce((a,b)=>a+b,0)"),
