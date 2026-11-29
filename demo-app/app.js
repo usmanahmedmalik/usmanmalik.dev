@@ -13,6 +13,38 @@ const LEGACY_KEYS = {
   [LOCATION_KEY]: "bonway-demo-location",
 };
 const dictionary = {
+  routeLabel: ["Route", "Rutt"],
+  scrollWeek: ["Scroll sideways to see all five days.", "Bläddra i sidled för att se alla fem dagar."],
+  plannedDays: ["days with planned work", "dagar med planerat arbete"],
+  planner: ["Weekly planner", "Veckoplanering"],
+  plannerSub: ["Plan the team by route, Monday to Friday. Select a staff row to edit it.", "Planera teamet per rutt, måndag till fredag. Välj en personalrad för att ändra den."],
+  weekOf: ["Week starting", "Vecka som börjar"],
+  previousWeek: ["Previous week", "Föregående vecka"],
+  nextWeek: ["Next week", "Nästa vecka"],
+  currentWeek: ["This week", "Denna vecka"],
+  staffRow: ["Staff row", "Personalrad"],
+  emptySlot: ["Unassigned", "Ej tilldelad"],
+  editStaff: ["Edit staff", "Ändra personal"],
+  planSaved: ["Weekly plan saved", "Veckoplaneringen sparades"],
+  planConflict: ["This employee is already planned in another row on this date. Remove that assignment first.", "Medarbetaren är redan planerad på en annan rad detta datum. Ta bort den tilldelningen först."],
+  planEditHelp: ["Select one or more employees. Leave all unchecked to keep this row empty.", "Välj en eller flera medarbetare. Avmarkera alla för att lämna raden tom."],
+  planNote: ["Planning note", "Planeringsanteckning"],
+  planNoteHint: ["Optional handover or change…", "Valfri överlämning eller ändring…"],
+  useDay: ["Use for daily work", "Använd för dagens arbete"],
+  activatePlan: ["Use this day’s plan?", "Använd denna dags planering?"],
+  activateHelp: ["The four planned routes become the scanning assignments for the selected work date. Progress is kept separately for each work date. Other shipping areas keep their current assignments. Changes to the planner take effect in daily work when you apply the day again.", "De fyra planerade rutterna blir skanningstilldelningar för valt arbetsdatum. Status sparas separat för varje arbetsdatum. Övriga utlastningsområden behåller sina tilldelningar. Ändringar i planeringen börjar gälla när du använder dagen igen."],
+  planApplied: ["Daily work updated from the plan", "Dagens arbete uppdaterades från planeringen"],
+  workDate: ["Work date", "Arbetsdatum"],
+  activeWork: ["Current daily work", "Aktuellt dagsarbete"],
+  planSample: ["Fictional team · sample rota", "Fiktivt team · exempelschema"],
+  planEmptyWeek: ["This week has no assignments yet. Select a row to start planning.", "Denna vecka har inga tilldelningar ännu. Välj en rad för att börja planera."],
+  myPlan: ["My weekly plan", "Min veckoplanering"],
+  planReadOnly: ["Your planned routes for the week. Your manager updates the plan.", "Dina planerade rutter under veckan. Din arbetsledare uppdaterar planeringen."],
+  noPlannedWork: ["No planned route", "Ingen planerad rutt"],
+  printPlan: ["Print week", "Skriv ut veckan"],
+  planFill: ["staff rows filled", "personalrader bemannade"],
+  planStatus: ["Planning and scanning are separate. Apply a day to update daily work.", "Planering och skanning är separata. Använd en dag för att uppdatera dagsarbetet."],
+
   teamMembersLabel: ["employees assigned", "medarbetare tilldelade"],
   assignRegion: ["Assign regions", "Tilldela regioner"],
   assignPeople: ["Assign employees", "Tilldela medarbetare"],
@@ -225,8 +257,8 @@ const dictionary = {
   activeMembers: ["Employees in this department", "Medarbetare på avdelningen"],
   regionOverview: ["Region overview", "Regionöversikt"],
   regionSub: [
-    "Five regions. One station. A clear view of every assignment.",
-    "Fem regioner. En station. Tydlig överblick över varje tilldelning.",
+    "One station. A clear view of every assignment.",
+    "En station. Tydlig överblick över varje tilldelning.",
   ],
   viewAll: ["View all", "Visa alla"],
   search: ["Search regions or area codes…", "Sök regioner eller områdeskoder…"],
@@ -347,8 +379,8 @@ const dictionary = {
     "En samlad arbetsplats för utlastningsteamet i Jönköping. Regiontilldelning, skanningsstatus och passhistorik på ett ställe.",
   ],
   heroFooter: [
-    "Jönköping station · Five shipping regions",
-    "Jönköpingsstationen · Fem utlastningsregioner",
+    "Jönköping station · Weekly route planning",
+    "Jönköpingsstationen · Veckoplanering",
   ],
   orSignIn: ["OR SIGN IN WITH EMAIL", "ELLER LOGGA IN MED E-POST"],
   signIn: ["Sign in", "Logga in"],
@@ -502,6 +534,76 @@ function stockholmNow() {
     .replace(",", "");
 }
 const pair = (en, sv) => ({ en, sv });
+
+const PLAN_ROUTES = [
+  { id: "region-falkoping", name: "Falköping 1", code: "FKP-1" },
+  { id: "region-falkoping-2", name: "Falköping 2", code: "FKP-2" },
+  { id: "region-jonkoping", name: "Jönköping 1", code: "JKG-1" },
+  { id: "region-goteborg", name: "Göteborg 1", code: "GBG-1" },
+];
+function shiftDate(date, count) {
+  const d = new Date(date + "T12:00:00Z");
+  d.setUTCDate(d.getUTCDate() + count);
+  return d.toISOString().slice(0, 10);
+}
+function mondayOf(date = day()) {
+  return shiftDate(date, -((new Date(date + "T12:00:00Z").getUTCDay() + 6) % 7));
+}
+function validPlanDate(date) {
+  return typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+    Number.isFinite(Date.parse(date + "T12:00:00Z")) &&
+    new Date(date + "T12:00:00Z").toISOString().slice(0, 10) === date;
+}
+function addPlanningData(data) {
+  if (data.planning) return data;
+  const names = ["Emma Berg", "Oscar Holm", "Maja Svensson", "Noah Ek", "Elsa Lund", "Hugo Dahl", "Alice Nyström"];
+  names.forEach((name, i) => {
+    const id = "plan-emp-" + i;
+    if (!data.people.some(p => p.id === id)) data.people.push({
+      id, name, email: name.split(" ")[0].toLowerCase() + ".plan@station.demo",
+      password: "Demo2026!", role: "employee", job: "stationOperator", phone: "",
+      color: ["blue", "purple", ""][i % 3],
+    });
+  });
+  const crew = data.people.filter(p => p.role === "employee");
+  const cells = [];
+  const week = mondayOf();
+  for (let d = 0; d < 5; d++) PLAN_ROUTES.forEach((route, r) => {
+    for (let row = 0; row < 2; row++) cells.push({
+      date: shiftDate(week, d), routeId: route.id, row,
+      employeeIds: [crew[(r * 2 + row + d) % crew.length].id], note: "",
+    });
+  });
+  data.planning = { cells, activeDate: null, runs: {} };
+  return data;
+}
+function validPlanning(data) {
+  const p = data.planning;
+  if (!p || !Array.isArray(p.cells) || !p.runs || typeof p.runs !== "object" || Array.isArray(p.runs) ||
+      !(p.activeDate === null || validPlanDate(p.activeDate))) return false;
+  const keys = new Set(), occupied = new Set();
+  return p.cells.every(c => {
+    if (!validPlanDate(c.date) || !PLAN_ROUTES.some(r => r.id === c.routeId) ||
+        ![0, 1].includes(c.row) || !Array.isArray(c.employeeIds) || typeof c.note !== "string") return false;
+    const key = `${c.date}/${c.routeId}/${c.row}`;
+    if (keys.has(key)) return false;
+    keys.add(key);
+    return c.employeeIds.every(id => {
+      const employeeKey = c.date + "/" + id;
+      if (!data.people.some(p => p.id === id && p.role === "employee") || occupied.has(employeeKey)) return false;
+      occupied.add(employeeKey);
+      return true;
+    });
+  }) && Object.entries(p.runs).every(([date, routes]) => validPlanDate(date) && Array.isArray(routes) && routes.every(r =>
+    PLAN_ROUTES.some(route => route.id === r.id) && Array.isArray(r.assignments) && r.assignments.every(a =>
+      data.people.some(p => p.id === a.employeeId && p.role === "employee") &&
+      ["open", "progress", "done"].includes(a.status) &&
+      (a.startedAt === null || Number.isFinite(Date.parse(a.startedAt))) &&
+      (a.completedAt === null || Number.isFinite(Date.parse(a.completedAt)))
+    )
+  ));
+}
+
 function seed() {
   const people = [
     {
@@ -610,14 +712,14 @@ function seed() {
       at: ago(55),
     },
   ];
-  return {
+  return addPlanningData({
     version: 1,
     concept: "regional-station",
     people,
     regions,
     activity,
     ...makeDemoHistory(people, regions),
-  };
+  });
 }
 
 function stockholmTimestamp(date, time) {
@@ -710,7 +812,10 @@ function validState(s) {
         ["manager", "employee"].includes(p.role),
     ) &&
     Array.isArray(s.regions) &&
-    s.regions.length === 5 &&
+    [5, 6].includes(s.regions.length) &&
+    new Set(s.regions.map(r => r.id)).size === s.regions.length &&
+    s.regions.every(r => catalogue.includes(r.id) || r.id === "region-falkoping-2") &&
+    validPlanning(s) &&
     catalogue.every((id) => s.regions.some((r) => r.id === id)) &&
     s.regions.every(
       (r) =>
@@ -787,6 +892,7 @@ function migrateState(data) {
         region.ref = region.ref.replace(/^BW-/, "REG-");
     }
   }
+  if (data?.concept === "regional-station" && Array.isArray(data.people)) addPlanningData(data);
   return data;
 }
 
@@ -890,6 +996,7 @@ let premisesMode =
   historyType = "attendance",
   historyLimit = 20,
   employeeManagerTab = "regions";
+let planWeek = mondayOf(), planDay = mondayOf();
 let state = loadState(),
   session = readSession(),
   page = "overview",
@@ -1065,6 +1172,7 @@ function addActivity(kind, regionId = "", extra = {}) {
       regionId,
       regionTitle: structuredCloneText(x.title),
       regionRef: x.ref,
+      workDate: state.planning.activeDate,
       at: state.activity[0].at,
       sample: false,
       sessionId: open?.id ?? null,
@@ -1099,7 +1207,7 @@ function shell() {
             ? "regions"
             : "employeeRegions"
           : page;
-  return `<div class="shell"><aside class="sidebar ${mobileOpen ? "mobile-open" : ""}">${button("close", "toggle-menu", "close", "ghost close-mobile")}${brand()}<p class="nav-label">${t("workspace")}</p><nav class="nav">${navItem("overview", "grid", manager ? "overview" : "myDay")}${navItem("regions", "regions", manager ? "regions" : "employeeRegions", manager ? state.regions.length : regionsFor(session).filter((x) => x.status !== "done").length)}${manager ? navItem("team", "team", "team") + navItem("history", "clock", "attendanceHistory") : ""}${navItem("settings", "settings", "settings")}</nav><div class="side-bottom"><div class="hub-card"><div class="eyebrow">${t("hubSub")}</div><strong>${t("hub")}</strong><div class="small">${t("localTime")}</div></div><div class="side-profile">${avatar(u)}<div><strong>${esc(u.name)}</strong><small>${t(u.role)}</small></div><button class="ghost icon-button" data-action="logout" title="${t("signOut")}" aria-label="${t("signOut")}">${icon("logout")}</button></div></div></aside><div class="main"><header class="topbar"><button class="ghost icon-button mobile-menu" data-action="toggle-menu" aria-label="${t("menu")}" aria-expanded="${mobileOpen}">${icon("menu")}</button><div class="breadcrumb"><span>${t("operations")}</span><span>${icon("chevron")}</span><strong>${t(current)}</strong></div><div class="top-actions"><span class="demo-pill">${t("demo")}</span>${langs()}${button("switchAccount", "switch-account", "switch", "ghost")}</div></header>${storageFailure ? `<div class="storage-warning" role="alert">${t("storageError")}</div>` : ""}<main class="content">${manager ? "" : employeeSessionBanner()}${page === "overview" ? (manager ? managerDashboard() : employeeDashboard()) : page === "regions" ? (manager ? managerRegions() : employeeDashboard()) : page === "team" ? teamPage() : page === "employee" ? employeePage() : page === "history" && manager ? historyPage() : settingsPage()}<footer class="footer"><span>${t("footer")}</span><span>${icon("shield")}${t(storageFailure ? "sessionOnly" : "localSaved")}</span></footer></main></div></div>`;
+  return `<div class="shell"><aside class="sidebar ${mobileOpen ? "mobile-open" : ""}">${button("close", "toggle-menu", "close", "ghost close-mobile")}${brand()}<p class="nav-label">${t("workspace")}</p><nav class="nav">${navItem("overview", "grid", manager ? "overview" : "myDay")}${navItem("planner", "calendar", "planner")}${navItem("regions", "regions", manager ? "regions" : "employeeRegions", manager ? state.regions.length : regionsFor(session).filter((x) => x.status !== "done").length)}${manager ? navItem("team", "team", "team") + navItem("history", "clock", "attendanceHistory") : ""}${navItem("settings", "settings", "settings")}</nav><div class="side-bottom"><div class="hub-card"><div class="eyebrow">${t("hubSub")}</div><strong>${t("hub")}</strong><div class="small">${t("localTime")}</div></div><div class="side-profile">${avatar(u)}<div><strong>${esc(u.name)}</strong><small>${t(u.role)}</small></div><button class="ghost icon-button" data-action="logout" title="${t("signOut")}" aria-label="${t("signOut")}">${icon("logout")}</button></div></div></aside><div class="main"><header class="topbar"><button class="ghost icon-button mobile-menu" data-action="toggle-menu" aria-label="${t("menu")}" aria-expanded="${mobileOpen}">${icon("menu")}</button><div class="breadcrumb"><span>${t("operations")}</span><span>${icon("chevron")}</span><strong>${t(current)}</strong></div><div class="top-actions"><span class="demo-pill">${t("demo")}</span>${langs()}${button("switchAccount", "switch-account", "switch", "ghost")}</div></header>${storageFailure ? `<div class="storage-warning" role="alert">${t("storageError")}</div>` : ""}<main class="content">${manager ? "" : employeeSessionBanner()}${page === "overview" ? (manager ? managerDashboard() : employeeDashboard()) : page === "planner" ? plannerPage() : page === "regions" ? (manager ? managerRegions() : employeeDashboard()) : page === "team" ? teamPage() : page === "employee" ? employeePage() : page === "history" && manager ? historyPage() : settingsPage()}<footer class="footer"><span>${t("footer")}</span><span>${icon("shield")}${t(storageFailure ? "sessionOnly" : "localSaved")}</span></footer></main></div></div>`;
 }
 function pageHeading(title, sub, actions = "") {
   return `<div class="page-heading"><div><h1>${title}</h1><p>${sub}</p></div><div class="heading-actions">${actions}</div></div>`;
@@ -1219,8 +1327,102 @@ function openRegionBreakdown(status = "", employee = "") {
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 
+function planCell(date, routeId, row) {
+  return state.planning.cells.find(c => c.date === date && c.routeId === routeId && c.row === row) ??
+    { date, routeId, row, employeeIds: [], note: "" };
+}
+function setPlanCell(date, routeId, row, ids, note = "") {
+  if (!isManager() || !validPlanDate(date) || !PLAN_ROUTES.some(r => r.id === routeId) || ![0, 1].includes(row)) return false;
+  const selected = [...new Set(ids)];
+  if (!selected.every(id => employees().some(p => p.id === id))) return false;
+  if (state.planning.cells.some(c => c.date === date && (c.routeId !== routeId || c.row !== row) && c.employeeIds.some(id => selected.includes(id)))) return false;
+  const cell = { date, routeId, row, employeeIds: selected, note: note.slice(0, 500) };
+  state.planning.cells = state.planning.cells.filter(c => !(c.date === date && c.routeId === routeId && c.row === row));
+  if (selected.length || cell.note) state.planning.cells.push(cell);
+  return true;
+}
+function planDateLabel(date, weekday = false) {
+  return new Intl.DateTimeFormat(locale(), { timeZone: "UTC", ...(weekday ? { weekday: "long" } : { day: "numeric", month: "short", year: "numeric" }) }).format(new Date(date + "T12:00:00Z"));
+}
+function planningWorkBanner() {
+  return state.planning.activeDate ? `<div class="work-date-banner">${icon("calendar")}<span>${t("activeWork")} <strong>${planDateLabel(state.planning.activeDate)}</strong></span>${button("planner", "navigate", "", "ghost", "planner")}</div>` : "";
+}
+function plannerPage() {
+  const manager = isManager();
+  const days = Array.from({ length: 5 }, (_, i) => shiftDate(planWeek, i));
+  const cells = state.planning.cells.filter(c => days.includes(c.date));
+  const filled = cells.filter(c => c.employeeIds.length).length;
+  const toolbar = `<div class="planner-toolbar"><div class="week-controls">${button("previousWeek", "plan-prev", "chevron", "ghost")}
+    <div class="field"><label for="plan-week">${t("weekOf")}</label><input type="date" id="plan-week" value="${planWeek}"></div>
+    ${button("nextWeek", "plan-next", "chevron", "ghost")}${button("currentWeek", "plan-current", "", "ghost")}</div>
+    <div class="planner-summary"><strong>${manager ? filled + "/40" : days.filter(date => cells.some(c => c.date === date && c.employeeIds.includes(session))).length + "/5"}</strong> ${t(manager ? "planFill" : "plannedDays")}</div></div>`;
+  const board = manager ? `<section class="panel planner-panel"><p class="planner-scroll-hint">${t("scrollWeek")}</p><div class="planner-scroll" tabindex="0" role="region" aria-label="${t("planner")}"><table class="planner-table"><thead><tr><th scope="col">${t("routeLabel")}</th>${days.map(date => `<th scope="col" class="${date === day() ? "is-today" : ""}"><span>${planDateLabel(date, true)}</span><small>${planDateLabel(date)}</small></th>`).join("")}</tr></thead><tbody>${PLAN_ROUTES.map(route => [0, 1].map(row => `<tr>${row === 0 ? `<th scope="rowgroup" rowspan="2"><span class="route-code">${route.code}</span><strong>${route.name}</strong></th>` : ""}${days.map(date => {
+    const c = planCell(date, route.id, row);
+    return `<td class="${date === day() ? "is-today" : ""}"><button class="plan-cell ${c.employeeIds.length ? "filled" : "vacant"}" data-action="plan-edit" data-date="${date}" data-route="${route.id}" data-row="${row}" aria-label="${esc(route.name + ", " + planDateLabel(date) + ", " + t("staffRow") + " " + (row + 1))}"><span class="plan-row-label">${t("staffRow")} ${row + 1}</span>${c.employeeIds.map(id => `<span class="plan-person">${esc(state.people.find(p => p.id === id)?.name ?? "")}</span>`).join("") || `<span class="plan-vacancy">${icon("plus")}${t("emptySlot")}</span>`}${c.note ? `<small class="plan-cell-note">${esc(c.note)}</small>` : ""}</button></td>`;
+  }).join("")}</tr>`).join("")).join("")}</tbody></table></div><div class="table-footer"><span>${t("planSample")}</span><span>${t("localSaved")}</span></div></section>` :
+  `<div class="personal-plan">${days.map(date => {
+    const mine = cells.filter(c => c.date === date && c.employeeIds.includes(session));
+    return `<section class="panel personal-plan-day"><div><h2>${planDateLabel(date, true)}</h2><p class="muted small">${planDateLabel(date)}</p></div>${mine.map(c => `<div class="personal-plan-route"><strong>${PLAN_ROUTES.find(r => r.id === c.routeId).name}</strong><span>${t("staffRow")} ${c.row + 1}</span>${c.note ? `<p>${esc(c.note)}</p>` : ""}</div>`).join("") || `<p class="muted">${t("noPlannedWork")}</p>`}</section>`;
+  }).join("")}</div>`;
+  return `${pageHeading(t(manager ? "planner" : "myPlan"), t(manager ? "plannerSub" : "planReadOnly"), manager ? button("printPlan", "plan-print", "", "ghost") : "")}${toolbar}${board}${manager ? `<div class="planner-apply panel"><div><h2>${t("activeWork")}</h2><p>${t("planStatus")}</p>${state.planning.activeDate ? `<strong>${t("workDate")}: ${planDateLabel(state.planning.activeDate)}</strong>` : ""}</div><div class="planner-apply-controls"><div class="field"><label for="plan-day">${t("workDate")}</label><select id="plan-day">${days.map(date => `<option value="${date}" ${planDay === date ? "selected" : ""}>${planDateLabel(date, true)} · ${planDateLabel(date)}</option>`).join("")}</select></div>${button("useDay", "plan-apply", "check", "primary")}</div></div>${!filled ? `<p class="muted">${t("planEmptyWeek")}</p>` : ""}` : ""}`;
+}
+function editPlanCell(date, routeId, row) {
+  if (!isManager() || !validPlanDate(date) || ![0, 1].includes(row)) return;
+  const route = PLAN_ROUTES.find(r => r.id === routeId);
+  if (!route) return;
+  const c = planCell(date, routeId, row);
+  const unavailable = new Set(state.planning.cells.filter(x => x.date === date && (x.routeId !== routeId || x.row !== row)).flatMap(x => x.employeeIds));
+  showModal(t("editStaff"), `<form id="plan-cell-form" data-date="${date}" data-route="${routeId}" data-row="${row}"><div class="modal-body"><h3>${route.name} · ${t("staffRow")} ${row + 1}</h3><p class="muted">${planDateLabel(date, true)} · ${planDateLabel(date)}</p><p class="small">${t("planEditHelp")}</p><div class="assignment-options">${employees().map(p => `<label class="assignment-option ${unavailable.has(p.id) ? "plan-unavailable" : ""}"><input type="checkbox" name="employeeIds" value="${esc(p.id)}" ${c.employeeIds.includes(p.id) ? "checked" : ""} ${unavailable.has(p.id) ? "disabled" : ""}>${avatar(p)}<span><strong>${esc(p.name)}</strong><small>${unavailable.has(p.id) ? t("alreadyAssigned") : t(p.job)}</small></span></label>`).join("")}</div><div class="field plan-note-field"><label for="plan-note">${t("planNote")}</label><textarea id="plan-note" name="note" maxlength="500" placeholder="${t("planNoteHint")}">${esc(c.note)}</textarea></div><p id="plan-error" class="error" role="alert"></p></div><div class="modal-footer">${button("cancel", "close")}<button type="submit" class="primary">${t("save")}</button></div></form>`, "", "plan-cell");
+}
+function applyPlanDay(date) {
+  if (!isManager() || !validPlanDate(date)) return false;
+  const planning = state.planning;
+  // Capture the outgoing day's operational state, including manual changes.
+  const snapshot = () => state.regions.filter(r => PLAN_ROUTES.some(route => route.id === r.id)).map(r => ({ id: r.id, assignments: r.assignments.map(a => ({ ...a })) }));
+  if (planning.activeDate) planning.runs[planning.activeDate] = snapshot();
+  const prior = planning.runs[date] ?? [];
+  for (const route of PLAN_ROUTES) {
+    let region = getRegion(route.id);
+    if (!region) {
+      region = { id: route.id, name: route.name, title: route.name, code: route.code, ref: "REG-" + route.code,
+        description: pair(`Process shipments for ${route.name}.`, `Hantera försändelser till ${route.name}.`), assignments: [], status: "open", notes: [] };
+      state.regions.push(region);
+    }
+    region.name = region.title = route.name;
+    region.code = route.code;
+    region.ref = "REG-" + route.code;
+    const previous = prior.find(r => r.id === route.id)?.assignments ?? [];
+    const ids = [...new Set([0, 1].flatMap(row => planCell(date, route.id, row).employeeIds))];
+    region.assignments = ids.map(employeeId => {
+      const kept = previous.find(a => a.employeeId === employeeId);
+      return kept ? { ...kept } : { employeeId, status: "open", startedAt: null, completedAt: null };
+    });
+    refreshRegionStatus(region);
+  }
+  planning.activeDate = date;
+  planning.runs[date] = snapshot();
+  save();
+  return true;
+}
+function plannerAction(action, b) {
+  if (action === "plan-prev" || action === "plan-next" || action === "plan-current") {
+    planWeek = action === "plan-current" ? mondayOf() : shiftDate(planWeek, action === "plan-prev" ? -7 : 7);
+    planDay = planWeek; render(); return true;
+  }
+  if (!isManager()) return false;
+  if (action === "plan-edit") { editPlanCell(b.dataset.date, b.dataset.route, Number(b.dataset.row)); return true; }
+  if (action === "plan-print") { window.print(); return true; }
+  if (action === "plan-apply") {
+    showModal(t("activatePlan"), `<div class="modal-body"><h3>${planDateLabel(planDay, true)} · ${planDateLabel(planDay)}</h3><p>${t("activateHelp")}</p></div>`, `${button("cancel", "close")}${button("useDay", "plan-apply-confirm", "check", "primary", planDay)}`, "plan-apply"); return true;
+  }
+  if (action === "plan-apply-confirm") {
+    if (applyPlanDay(b.dataset.id)) { closeModal(); render(); toast(t("planApplied")); } return true;
+  }
+  return false;
+}
+
 function managerDashboard() {
-  return `${pageHeading(`${t("welcome")} ${esc(user().name.split(" ")[0])}.`, t("overviewSub"), button("assignRegion", "assign-regions", "plus", "primary"))}<div class="date-label" style="margin-top:-13px;margin-bottom:23px">${icon("calendar")}${historyDate(new Date().toISOString())} · ${t("stationName")}</div>${attendanceTeaser()}${stats(state.regions)}${dashboardCharts()}<div class="dashboard-grid"><section class="panel"><div class="panel-head"><div><h2>${t("regionOverview")}</h2><p class="muted">${t("regionSub")}</p></div>${button("viewAll", "navigate", "", "ghost", "regions")}</div>${regionTable(sortRegions(state.regions))}<div class="table-footer"><span>${state.regions.length} ${t("regionCount")}</span><span>${t("localTime")}</span></div></section><div class="section-stack"><section class="panel"><div class="panel-head"><h2>${t("stationName")}</h2>${icon("pin")}</div><div class="mini-map">${mapSvg()}<span class="map-overlay">${t("schematic")}</span></div><div class="hub-info"><strong>${t("hubSub")}</strong><p>${t("hubAddress")}</p><div class="hub-numbers"><div><strong>05</strong><small>${t("regions")}</small></div><div><strong>${unassignedRegions().length.toString().padStart(2, "0")}</strong><small>${t("unassigned")}</small></div></div></div></section><section class="panel"><div class="panel-head"><h2>${t("recentActivity")}</h2></div>${activityRows(state.activity.slice(0, 5))}</section></div></div>`;
+  return `${pageHeading(`${t("welcome")} ${esc(user().name.split(" ")[0])}.`, t("overviewSub"), button("planner", "navigate", "calendar", "primary", "planner"))}<div class="date-label" style="margin-top:-13px;margin-bottom:23px">${icon("calendar")}${historyDate(new Date().toISOString())} · ${t("stationName")}</div>${planningWorkBanner()}${attendanceTeaser()}${dashboardCharts()}<div class="dashboard-grid"><section class="panel"><div class="panel-head"><div><h2>${t("regionOverview")}</h2><p class="muted">${t("regionSub")}</p></div>${button("viewAll", "navigate", "", "ghost", "regions")}</div>${regionTable(sortRegions(state.regions))}<div class="table-footer"><span>${state.regions.length} ${t("regionCount")}</span><span>${t("localTime")}</span></div></section><div class="section-stack"><section class="panel"><div class="panel-head"><h2>${t("stationName")}</h2>${icon("pin")}</div><div class="mini-map">${mapSvg()}<span class="map-overlay">${t("schematic")}</span></div><div class="hub-info"><strong>${t("hubSub")}</strong><p>${t("hubAddress")}</p><div class="hub-numbers"><div><strong>${String(state.regions.length).padStart(2, "0")}</strong><small>${t("regions")}</small></div><div><strong>${unassignedRegions().length.toString().padStart(2, "0")}</strong><small>${t("unassigned")}</small></div></div></div></section><section class="panel"><div class="panel-head"><h2>${t("recentActivity")}</h2></div>${activityRows(state.activity.slice(0, 5))}</section></div></div>`;
 }
 
 function sortRegions(items) {
@@ -1352,7 +1554,7 @@ function employeeDashboard() {
     items = mine.filter((r) =>
       employeeTab === "done" ? r.status === "done" : r.status !== "done",
     );
-  return `${pageHeading(t("myDay"), `${t("welcome")} ${esc(user().name.split(" ")[0])}. ${t("myDaySub")}`)}${stats(mine, false)}<div class="tabs" role="group" aria-label="${t("regions")}">${[
+  return `${pageHeading(t("myDay"), `${t("welcome")} ${esc(user().name.split(" ")[0])}. ${t("myDaySub")}`)}${planningWorkBanner()}<div class="tabs" role="group" aria-label="${t("regions")}">${[
     ["mine", "myAssigned", mine.filter((r) => r.status !== "done").length],
     ["done", "completed", mine.filter((r) => r.status === "done").length],
   ]
@@ -1848,6 +2050,7 @@ function dispatch(event) {
     return;
   }
   if (!user()) return;
+  if (plannerAction(a, b)) return;
   if (a === "logout" || a === "switch-account") {
     logoutSession(a === "switch-account" ? "switch" : "manual");
     return;
@@ -1977,6 +2180,11 @@ async function submit(event) {
     return;
   }
   if (!user()) return;
+  if (form.id === "plan-cell-form" && isManager()) {
+    const result = setPlanCell(form.dataset.date, form.dataset.route, Number(form.dataset.row), f.getAll("employeeIds").map(String), str("note"));
+    if (!result) { document.getElementById("plan-error").textContent = t("planConflict"); return; }
+    save(); closeModal(); render(); toast(t("planSaved")); return;
+  }
   if (form.id === "employee-assignments-form" && isManager()) {
     setEmployeeRegions(form.dataset.id, f.getAll("regionIds").map(String));
     save();
@@ -2068,6 +2276,10 @@ document.addEventListener("keydown", (event) => {
   }
 });
 document.addEventListener("change", (event) => {
+  if (event.target.id === "plan-week" && validPlanDate(event.target.value)) {
+    planWeek = mondayOf(event.target.value); planDay = planWeek; render(); return;
+  }
+  if (event.target.id === "plan-day" && validPlanDate(event.target.value)) { planDay = event.target.value; render(); return; }
   if (event.target.dataset.assignmentEmployee && isManager()) {
     employeeAssignmentPicker(event.target.value);
     return;

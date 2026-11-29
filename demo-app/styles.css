@@ -2905,3 +2905,89 @@ button.primary:hover {
 .login-hero .station-brand small {
   font-size: 9px;
 }
+
+/* Weekly rota: two staff rows for each numbered route. */
+.planner-toolbar, .week-controls, .planner-apply, .planner-apply-controls,
+.work-date-banner { display: flex; align-items: center; gap: 16px; }
+.planner-toolbar { justify-content: space-between; flex-wrap: wrap; margin: 24px 0; }
+.week-controls { flex-wrap: wrap; gap: 8px; }
+.week-controls .field { margin: 0 8px; }
+.week-controls input { min-height: 42px; }
+.week-controls > button:first-child svg { transform: rotate(180deg); }
+.planner-summary { color: var(--muted, #52657a); font-size: 14px; }
+.planner-summary strong { color: #173c59; font-size: 24px; margin-right: 6px; }
+.planner-panel { overflow: hidden; }
+.planner-scroll { overflow-x: auto; }
+.planner-table { width: 100%; min-width: 1020px; border-collapse: collapse; table-layout: fixed; }
+.planner-table th, .planner-table td { border: 1px solid #dce5ed; }
+.planner-table thead th { background: #edf3f8; padding: 20px 12px; text-align: left; color: #173c59; }
+.planner-table thead th:first-child { width: 160px; }
+.planner-table thead span { display: block; font-size: 16px; text-transform: capitalize; }
+.planner-table thead small { display: block; margin-top: 6px; font-weight: 400; font-size: 14px; color: #53667a; }
+.planner-table tbody th { background: #f7f9fc; padding: 20px 16px; text-align: left; vertical-align: middle; }
+.planner-table tbody th strong { display: block; font-size: 17px; }
+.route-code { display: block; font-size: 13px; letter-spacing: .08em; color: #526d82; margin-bottom: 8px; }
+.planner-table td { padding: 7px; vertical-align: top; background: white; }
+.planner-table .is-today { background: #e9f3fa; }
+.plan-cell { display: flex; flex-direction: column; align-items: stretch; text-align: left; gap: 7px; width: 100%; min-height: 100px; height: 100%; padding: 12px; border: 1px solid transparent; border-radius: 8px; background: #eff5fa; color: #193f5d; white-space: normal; }
+.plan-cell:hover { border-color: #39749d; background: #e5eff7; }
+.plan-cell.vacant { background: #fafbfd; border: 1px dashed #b9c9d7; color: #566b7b; }
+.plan-row-label { color: #5c7082; font-size: 12px; font-weight: 400; }
+.plan-person { font-size: 16px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.plan-vacancy { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 400; }
+.plan-vacancy svg { width: 15px; height: 15px; }
+.plan-cell-note { display: block; font-size: 14px; font-weight: 400; line-height: 1.5; overflow-wrap: anywhere; color: #52657a; }
+.planner-apply { justify-content: space-between; margin-top: 24px; padding: 24px; flex-wrap: wrap; }
+.planner-apply h2 { margin: 0; }
+.planner-apply p { max-width: 500px; color: #52657a; font-size: 14px; line-height: 1.6; }
+.planner-apply strong { display: block; margin-top: 10px; color: #245f89; font-size: 14px; }
+.planner-apply-controls { align-items: flex-end; flex-wrap: wrap; }
+.planner-apply-controls .field { margin: 0; }
+.plan-note-field { margin-top: 20px; }
+.plan-unavailable { opacity: .55; }
+.work-date-banner { margin-bottom: 24px; padding: 12px 18px; border: 1px solid #cbdde9; border-radius: 10px; background: #eef6fb; color: #234d6c; flex-wrap: wrap; font-size: 14px; }
+.work-date-banner > svg { flex-shrink: 0; width: 20px; height: 20px; }
+.work-date-banner strong { margin-left: 8px; }
+.work-date-banner button { margin-left: auto; }
+.personal-plan { display: grid; gap: 16px; }
+.personal-plan-day { padding: 22px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.personal-plan-day h2 { text-transform: capitalize; }
+.personal-plan-route { background: #eff5fa; border-radius: 8px; padding: 16px; min-width: 200px; }
+.personal-plan-route strong, .personal-plan-route span { display: block; }
+.personal-plan-route span { color: #52657a; font-size: 14px; margin-top: 5px; }
+.personal-plan-route p { margin-bottom: 0; overflow-wrap: anywhere; }
+.login-accounts { max-height: 328px; overflow-y: auto; padding-right: 6px; }
+@media (max-width: 700px) {
+  .planner-toolbar { align-items: flex-start; gap: 16px; }
+  .week-controls { width: 100%; }
+  .week-controls > button { font-size: 14px; padding: 9px; }
+  .week-controls .field { margin: 0; flex: 1; min-width: 145px; }
+  .planner-table { min-width: 990px; }
+  .planner-apply { padding: 18px; }
+  .planner-apply-controls, .planner-apply-controls .field, .planner-apply-controls button { width: 100%; }
+  .planner-table thead th:first-child { width: 130px; }
+}
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  .sidebar, .topbar, .page-heading .heading-actions, .planner-toolbar, .planner-apply,
+  .footer, dialog, #toast { display: none !important; }
+  .shell, .main { display: block; margin: 0 !important; }
+  .content { padding: 0 !important; max-width: none; }
+  .planner-scroll { overflow: visible; }
+  .planner-table { min-width: 0; font-size: 12px; }
+  .planner-table thead th:first-child { width: 110px; }
+  .planner-table thead th { padding: 10px; }
+  .planner-table tbody th { padding: 10px; }
+  .planner-table tbody th strong, .planner-table thead span { font-size: 13px; }
+  .plan-cell { min-height: 65px; padding: 6px; }
+  .plan-person { font-size: 13px; }
+  .plan-cell-note, .planner-table thead small { font-size: 11px; }
+  .planner-table tr { break-inside: avoid; }
+}
+
+.planner-scroll-hint { margin: 0; padding: 12px 16px; color: #52657a; font-size: 14px; border-bottom: 1px solid #dce5ed; }
+.planner-table thead th:first-child, .planner-table tbody th { position: sticky; left: 0; z-index: 1; box-shadow: 1px 0 #dce5ed; }
+@media print {
+  .planner-scroll-hint { display: none; }
+  .planner-table thead th:first-child, .planner-table tbody th { position: static; box-shadow: none; }
+}

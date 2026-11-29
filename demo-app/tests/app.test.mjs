@@ -84,7 +84,7 @@ test("the station demo contains exactly the five requested shipping regions and 
     ["Göteborg", "Falköping", "Jönköping", "Höglandet", "Värnamo"],
   );
   assert.equal(app.run('state.people.filter(p=>p.role==="manager").length'), 1);
-  assert.equal(app.run("employees().length"), 3);
+  assert.equal(app.run("employees().length"), 10);
   assert.equal(
     app.run(
       'employees().every(p=>p.job==="stationOperator"&&p.email.endsWith("@station.demo"))',
@@ -465,7 +465,7 @@ test("managers can add a station operator and assign an existing shipping region
   await app.run(
     'submit({target:new HTMLFormElement("employee-form",{name:"Demo Operator",email:"operator@station.demo",password:"Demo2026!",job:"stationOperator"}),preventDefault(){}})',
   );
-  assert.equal(app.run("employees().length"), 4);
+  assert.equal(app.run("employees().length"), 11);
   assert.equal(
     app.run('state.people.find(p=>p.email==="operator@station.demo").job'),
     "stationOperator",
@@ -516,4 +516,73 @@ test("existing browser records migrate to neutral branding without losing attend
   assert.equal(oldSession.has("bonway-session"), false);
   assert.equal(oldSession.has("bonway-attendance-session"), false);
   assert.equal(boot(oldData, oldSession).run("user()"), undefined);
+});
+
+test("weekly planner mirrors four numbered routes and two staff rows across weekdays", () => {
+  const app = boot();
+  app.run('loginAs("manager"); navigate("planner")');
+  assert.equal(app.run('state.planning.cells.length'), 40);
+  assert.equal(app.run('validPlanning(state)'), true);
+  for (const name of ["Falköping 1", "Falköping 2", "Jönköping 1", "Göteborg 1"]) assert.match(app.element('app').innerHTML, new RegExp(name));
+  for (const language of ['sv', 'en']) {
+    app.run(`lang="${language}"; render()`);
+    assert.match(app.element('app').innerHTML, /plan-week/);
+    assert.match(app.element('app').innerHTML, /plan-apply/);
+  }
+  app.run('planWeek=shiftDate(planWeek,7); planDay=planWeek; render()');
+  assert.match(app.element('app').innerHTML, /no assignments yet/);
+});
+
+test("planning permits extra staff, empty rows and notes while preventing double booking", () => {
+  const app = boot();
+  app.run('loginAs("manager"); planWeek=shiftDate(planWeek,7)');
+  assert.equal(app.run('setPlanCell(planWeek,"region-falkoping",0,["emp-1","emp-2"],"<b>Cover</b>")'), true);
+  assert.equal(app.run('setPlanCell(planWeek,"region-goteborg",1,["emp-1"])'), false);
+  assert.equal(app.run('setPlanCell(planWeek,"region-falkoping",1,["emp-2"])'), false);
+  assert.equal(app.run('setPlanCell(planWeek,"region-goteborg",1,["unknown"])'), false);
+  app.run('navigate("planner")');
+  assert.match(app.element('app').innerHTML, /&lt;b&gt;Cover&lt;\/b&gt;/);
+  assert.equal(app.run('setPlanCell(planWeek,"region-falkoping",0,[])'), true);
+  assert.equal(app.run('setPlanCell(planWeek,"region-goteborg",1,["emp-1"])'), true);
+  assert.equal(app.run('validState(state)'), true);
+  app.run('loginAs("emp-1")');
+  assert.equal(app.run('setPlanCell(planWeek,"region-falkoping",0,["emp-1"])'), false);
+  assert.equal(app.run('applyPlanDay(planWeek)'), false);
+  app.run('navigate("planner")');
+  assert.match(app.element('app').innerHTML, /Göteborg 1/);
+  assert.doesNotMatch(app.element('app').innerHTML, /data-action="plan-edit"/);
+  assert.doesNotMatch(app.element('app').innerHTML, /Lina Karlsson/);
+});
+
+test("applying days keeps numbered routes distinct and preserves progress on returning to a date", () => {
+  const app = boot();
+  app.run('loginAs("manager"); applyPlanDay(planWeek)');
+  assert.equal(app.run('state.regions.length'), 6);
+  assert.equal(app.run('getRegion("region-falkoping").name'), 'Falköping 1');
+  assert.equal(app.run('getRegion("region-falkoping-2").name'), 'Falköping 2');
+  assert.equal(app.run('getRegion("region-hoglandet").assignments[0].employeeId'), 'emp-3');
+  app.run('loginAs("emp-1"); changeStatus("region-falkoping","progress"); changeStatus("region-falkoping","done")');
+  const completed = app.run('assignmentFor(getRegion("region-falkoping"),"emp-1").completedAt');
+  app.run('loginAs("manager"); applyPlanDay(shiftDate(planWeek,1)); applyPlanDay(planWeek)');
+  assert.equal(app.run('assignmentFor(getRegion("region-falkoping"),"emp-1").status'), 'done');
+  assert.equal(app.run('assignmentFor(getRegion("region-falkoping"),"emp-1").completedAt'), completed);
+  app.run('applyPlanDay(planWeek); save()');
+  const reloaded = boot(app.shared, app.session);
+  assert.equal(reloaded.run('validState(state)'), true);
+  assert.equal(reloaded.run('assignmentFor(getRegion("region-falkoping"),"emp-1").completedAt'), completed);
+});
+
+test("existing region records gain weekly planning without losing progress or attendance", () => {
+  const app = boot();
+  const before = app.run('JSON.stringify({regions:state.regions,attendance:state.attendance})');
+  app.run('delete state.planning; state.people=state.people.filter(p=>!p.id.startsWith("plan-emp-")); save()');
+  const reloaded = boot(app.shared, app.session);
+  assert.equal(reloaded.run('validState(state)'), true);
+  assert.equal(reloaded.run('JSON.stringify({regions:state.regions,attendance:state.attendance})'), before);
+  assert.equal(reloaded.run('employees().length'), 10);
+  const bad = reloaded.run('JSON.stringify(state)');
+  reloaded.run('state.planning.cells[1].employeeIds=state.planning.cells[0].employeeIds');
+  assert.equal(reloaded.run('validState(state)'), false);
+  reloaded.run(`state=JSON.parse(${JSON.stringify(bad)}); state.planning.cells[0].date="2026-02-30"`);
+  assert.equal(reloaded.run('validState(state)'), false);
 });
