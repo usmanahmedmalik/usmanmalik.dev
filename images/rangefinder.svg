@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 440">
+  <defs>
+    <linearGradient id="steel">
+      <stop stop-color="#96948b"/><stop offset=".04" stop-color="#ecebe4"/><stop offset=".13" stop-color="#fffef7"/>
+      <stop offset=".45" stop-color="#d8d6ca"/><stop offset=".84" stop-color="#f8f6ea"/><stop offset=".95" stop-color="#c1bfb5"/><stop offset="1" stop-color="#79776f"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".8" y2="1">
+      <stop stop-color="#fffef0"/><stop offset=".42" stop-color="#99988c"/><stop offset=".65" stop-color="#47463f"/><stop offset="1" stop-color="#e9e6d9"/>
+    </linearGradient>
+    <radialGradient id="glass">
+      <stop stop-color="#080e12"/><stop offset=".54" stop-color="#14252a"/><stop offset=".76" stop-color="#395457"/><stop offset=".84" stop-color="#263738"/><stop offset="1" stop-color="#0f1314"/>
+    </radialGradient>
+    <pattern id="grain" width="5" height="5" patternUnits="userSpaceOnUse">
+      <rect width="5" height="5" fill="#22221f"/><path stroke="#55554d" stroke-width="1.5" d="M0 1h2m1 2h2"/>
+    </pattern>
+    <pattern id="knurl" width="4" height="8" patternUnits="userSpaceOnUse">
+      <rect width="4" height="8" fill="#b9b8ae"/><path stroke="#363530" stroke-width="2" d="M1 0v8"/>
+    </pattern>
+    <pattern id="mesh" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#151512"/></pattern>
+    <path id="label" d="M-89 0a89 89 0 1 1 178 0"/>
+    <path id="serial" d="M-99 0a99 99 0 0 0 198 0"/>
+    <g id="screw"><circle r="4" fill="url(#rim)" stroke-width="1"/><path d="M-2 2l4-4" stroke-width="1.4"/></g>
+  </defs>
+  <g stroke="#171713" stroke-width="3" stroke-linejoin="round">
+    <g fill="url(#steel)">
+      <rect x="98" y="95" width="70" height="27" rx="5"/>
+      <rect x="98" y="101" width="70" height="13" fill="url(#knurl)"/>
+      <rect x="181" y="103" width="34" height="16" rx="5"/>
+      <rect x="179" y="99" width="38" height="10" rx="4" fill="#f45326"/>
+      <path d="M248 120v-12h6v-8h57v8h6v12z"/>
+      <rect x="389" y="101" width="66" height="21" rx="4"/>
+      <rect x="389" y="106" width="66" height="9" fill="url(#knurl)"/>
+      <rect x="40" y="202" width="460" height="22" rx="8"/>
+      <rect x="54" y="117" width="432" height="247" rx="19"/>
+      <path d="M57 134q1-13 18-13h391q14 0 16 13" fill="none" stroke="#fffdf3" stroke-width="4"/>
+      <path d="M55 186h430v157H55z" fill="url(#grain)"/>
+      <path d="M69 188v153m400-153v153" stroke="#68675d" stroke-width="1"/>
+      <path d="M59 349h422" stroke="#fff" stroke-width="2"/>
+      <rect x="75" y="132" width="69" height="42" rx="7" fill="#242421"/>
+      <rect x="84" y="139" width="51" height="28" rx="5" fill="url(#glass)" stroke="#858479" stroke-width="2"/>
+      <path d="M88 143h22l-17 19h-5z" fill="white" opacity=".35" stroke="none"/>
+      <rect x="157" y="134" width="45" height="37" rx="3" fill="url(#mesh)" stroke-width="1"/>
+      <rect x="216" y="140" width="24" height="25" rx="4" fill="url(#glass)"/>
+      <use href="#screw" x="257" y="153"/><use href="#screw" x="460" y="153"/>
+      <text x="400" y="163" text-anchor="middle" stroke="none" fill="#191915" font-family="Helvetica,Arial" font-size="29" font-weight="bold" letter-spacing="-2">um<tspan fill="#ed4921">.</tspan></text>
+      <circle cx="125" cy="244" r="17" fill="url(#rim)"/><circle cx="125" cy="244" r="10" fill="#191916"/>
+      <path d="M120 239l-26 46q-3 10 8 11l29-48q4-11-11-9z"/>
+      <circle cx="436" cy="223" r="11" fill="url(#rim)"/><circle cx="436" cy="223" r="5" fill="#222"/>
+    </g>
+    <g transform="translate(287 253)">
+      <circle cy="7" r="127" fill="#141411"/>
+      <circle r="127" fill="url(#rim)"/>
+      <circle r="119" fill="#171716"/>
+      <circle r="114" fill="none" stroke="#a1a094" stroke-width="7" stroke-dasharray="1.4 3.08"/>
+      <circle r="106" fill="#282825" stroke="#77776f" stroke-width="1.5"/>
+      <circle r="82" fill="#101110" stroke="#aaa798" stroke-width="1"/>
+      <circle r="76" stroke="#55544e" fill="url(#glass)"/>
+      <circle r="69" stroke="#949e91" stroke-width="1" fill="none"/>
+      <circle r="48" stroke="#10191a" stroke-width="2" fill="#0b1214"/>
+      <path fill="#030607" d="M-34-10l20-23 27 1 21 21-4 27-22 18-29-6-14-18z"/>
+      <path stroke="#bb6e42" fill="none" stroke-width="3" d="M-39 44a59 59 0 0 0 83-6"/>
+      <path stroke="none" fill="#e1fff6" opacity=".13" d="M-62-8a63 63 0 0 1 79-53L-52 28Z"/>
+      <path stroke="none" fill="#f45326" d="M-5-126h10L0-118Z"/>
+      <g font-family="monospace" font-size="11" letter-spacing="2" stroke="none" fill="#faf6e9">
+        <text><textPath href="#label" startOffset="50%" text-anchor="middle">USMAN AHMED MALIK</textPath></text>
+        <text><textPath href="#serial" startOffset="50%" text-anchor="middle">35mm  •  1:1.4  •  ASPH.</textPath></text>
+      </g>
+    </g>
+  </g>
+</svg>
