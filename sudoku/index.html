@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <base href="/sudoku/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sudoku for iOS · Usman Ahmed Malik</title>
-  <meta name="description" content="Play offline Sudoku with nine themes, lo-fi music, hints and daily challenges. Choose Zen, Challenge or your own rules. No ads or subscriptions.">
+  <title>Dusk Sudoku for iOS · Usman Ahmed Malik</title>
+  <meta name="description" content="Play offline Sudoku with 13 illustrated scenes and six color themes, lo-fi music, hints and daily challenges. Choose Zen, Challenge or your own rules. No ads or subscriptions.">
   <link rel="icon" href="icon.jpg?v=2">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="preview.js"></script>
+  <link rel="stylesheet" href="style.css?v=5">
+  <script defer src="preview.js?v=4"></script>
 </head>
 <body>
 <header>
-  <a class="brand" href="./"><img src="icon.jpg?v=2" alt="" width="40" height="40">Sudoku</a>
-  <nav aria-label="Main"><a href="#features">Features</a><a href="#support">Support</a><a href="privacy/">Privacy</a></nav>
+  <a class="brand" href="./"><img src="icon.jpg?v=2" alt="" width="40" height="40">Dusk Sudoku</a>
+  <nav aria-label="Main"><a href="#features">Features</a><a href="#themes">Themes</a><a href="#support">Support</a><a href="privacy/">Privacy</a></nav>
 </header>
 <main>
   <section class="hero">
@@ -25,13 +25,22 @@
       <p class="fine">No ads · No subscriptions · No account</p>
     </div>
     <div class="scene" role="group" aria-label="Illustrated theme preview">
-      <img src="VillageDusk.webp" alt="" fetchpriority="high">
+      <img src="previews/VillageDusk.webp" width="480" height="320" alt="" fetchpriority="high">
       <div class="board" aria-hidden="true"></div>
       <div class="controls" hidden>
         <button aria-label="Previous theme">←</button>
         <strong aria-live="polite">Village Dusk</strong>
         <button aria-label="Next theme">→</button>
       </div>
+    </div>
+  </section>
+  <section class="maker-note" aria-labelledby="note-title">
+    <h2 id="note-title">Why I made <em>Dusk Sudoku</em></h2>
+    <div>
+      <p>I’ve always loved the way a whole day can fade into the background while I’m looking for the one number that fits.</p>
+      <p>I’d open Sudoku to unwind, but the ads in the apps I played kept breaking that quiet. So I made a version for myself, with soft music, evening skies and no ads.</p>
+      <p>Now I’m sharing it with you. I hope you find a little room to breathe between the numbers.</p>
+      <p class="signature">— Usman</p>
     </div>
   </section>
   <section id="features">
@@ -62,10 +71,67 @@
       <dt>Notes and editing</dt><dd>Pencil in possibilities, erase an entry or undo a move. Auto-Clear Notes removes redundant marks after a correct entry. The number pad shows how many of each digit remain.</dd>
       <dt>Daily puzzles</dt><dd>Try a new puzzle each day in Challenge or enable it in Custom for practice. Check the calendar for completed days and compare your current and best streaks.</dd>
       <dt>Progress and records</dt><dd>Earn XP, level up and unlock achievements. Review past games, best scores and average solving times in Statistics.</dd>
-      <dt>Nine board themes</dt><dd>Choose Classic, Paper, Midnight, Forest, Ocean or Rose. For an illustrated backdrop, try Village Dusk, Rainy Window or Forest Mist. Use light or dark mode, or follow your device.</dd>
+      <dt>19 board themes</dt><dd>Choose from <a href="#themes">13 illustrated scenes</a> or six color themes — Classic, Paper, Midnight, Forest, Ocean and Rose. Use light or dark mode, or follow your device.</dd>
       <dt>Music and feedback</dt><dd>Listen to six offline tracks from <em>Memories</em> by Purrple Cat. Pick a track, play the album, shuffle or repeat one. Pause, skip or adjust the volume. Sound effects and haptics have separate switches.</dd>
       <dt>Offline play and autosave</dt><dd>Leave a puzzle and return to it later. Your game, settings and progress are saved on your device. You can play without a connection or an account.</dd>
     </dl>
+  </section>
+  <section id="themes">
+    <h2>Illustrated themes</h2>
+    <div class="theme-grid">
+      <figure data-palette="dusk">
+        <img src="previews/VillageDusk.webp" width="480" height="320" alt="" loading="lazy">
+        <figcaption><h3>Village Dusk</h3><p>One by one, the windows light the winding path home.</p></figcaption>
+      </figure>
+      <figure data-palette="blue">
+        <img src="previews/RainyWindow.webp" width="480" height="320" alt="" loading="lazy">
+        <figcaption><h3>Rainy Window</h3><p>Rain runs down the glass. Steam climbs from the cup.</p></figcaption>
+      </figure>
+      <figure data-palette="green">
+        <img src="previews/ForestMist.webp" width="480" height="320" alt="" loading="lazy">
+        <figcaption><h3>Forest Mist</h3><p>The stream finds its way through the mist before the sun does.</p></figcaption>
+      </figure>
+      <figure data-palette="dusk">
+        <img src="previews/RooftopDusk.webp" width="480" height="320" alt="" loading="lazy">
+        <figcaption><h3>Rooftop Dusk</h3><p>The city lights up. The cat sleeps through it.</p></figcaption>
+      </figure>
+      <figure data-palette="blue">
+        <img src="previews/SnowyCabin.webp" width="480" height="320" alt="" loading="lazy">
+        <figcaption><h3>Snowy Cabin</h3><p>Snow has covered the path, but someone left a lantern out.</p></figcaption>
+      </figure>
+      <figure data-palette="ocean">
+        <img src="previews/TealLighthouse.webp" width="480" height="320" alt="" loading="lazy">
+        <figcaption><h3>Teal Lighthouse</h3><p>Each wave carries a little of the lighthouse back to sea.</p></figcaption>
+      </figure>
+      <figure data-palette="plum">
+        <img src="previews/NightTrain.webp" width="480" height="320" alt="" loading="lazy">
+        <figcaption><h3>Night Train</h3><p>A page turns. Another hill slips past the window.</p></figcaption>
+      </figure>
+      <figure data-palette="rose">
+        <img src="previews/SakuraGarden.webp" width="480" height="320" alt="" loading="lazy">
+        <figcaption><h3>Sakura Garden</h3><p>A petal lands on the pond. A koi stirs the sky.</p></figcaption>
+      </figure>
+      <figure data-palette="green">
+        <img src="previews/LakesideCamp.webp" width="480" height="320" alt="" loading="lazy">
+        <figcaption><h3>Lakeside Camp</h3><p>The last light on the shore is thin as tent cloth.</p></figcaption>
+      </figure>
+      <figure data-palette="green">
+        <img src="previews/GreenhouseMorning.webp" width="480" height="320" alt="" loading="lazy">
+        <figcaption><h3>Greenhouse Morning</h3><p>The ferns catch the first light and let it fall in pieces.</p></figcaption>
+      </figure>
+      <figure data-palette="paper">
+        <img src="previews/AutumnLibrary.webp" width="480" height="320" alt="" loading="lazy">
+        <figcaption><h3>Autumn Library</h3><p>The tea goes cold somewhere between chapters.</p></figcaption>
+      </figure>
+      <figure data-palette="dusk">
+        <img src="previews/ProvenceSunset.webp" width="480" height="320" alt="" loading="lazy">
+        <figcaption><h3>Provence Sunset</h3><p>Even after the sun slips away, the fields hold on to the purple.</p></figcaption>
+      </figure>
+      <figure data-palette="blue">
+        <img src="previews/RainyCafe.webp" width="480" height="320" alt="" loading="lazy">
+        <figcaption><h3>Rainy Café</h3><p>Every drop on the glass holds a tiny streetlamp.</p></figcaption>
+      </figure>
+    </div>
   </section>
   <section id="support">
     <small>Support</small><h2>Need a hand?</h2>
